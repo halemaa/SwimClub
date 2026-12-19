@@ -2,7 +2,7 @@
 
 A free, mobile-first web app for small swimming clubs. Parents register online, and the coach manages swimmers, time slots and fees from his phone, with one-tap WhatsApp payment reminders sent two days before each fee is due.
 
-Built by **Halima Said** for **Coach Ali's swim club**, and reusable by any club.
+Built by **Halima Said**. Free for any club to use as its own copy.
 
 ## Features
 

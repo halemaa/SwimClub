@@ -5,7 +5,7 @@ create table if not exists public.settings (id text primary key, data jsonb not 
 create table if not exists public.clients  (id text primary key, data jsonb not null default '{}'::jsonb, created_at timestamptz default now());
 create table if not exists public.payments (id text primary key, data jsonb not null default '{}'::jsonb, created_at timestamptz default now());
 
-insert into public.settings (id, data) values ('club', '{"club":"Coach Ali Swim Club","currency":"KES","slots":[]}') on conflict (id) do nothing;
+insert into public.settings (id, data) values ('club', '{"club":"Swim club","currency":"KES","slots":[]}') on conflict (id) do nothing;
 
 alter table public.settings enable row level security;
 alter table public.clients  enable row level security;
