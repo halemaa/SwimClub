@@ -44,14 +44,46 @@ create or replace function public.owns_club(c uuid) returns boolean language sql
   select exists (select 1 from public.clubs where id = c and owner = auth.uid());
 $$;
 
--- Trial starts the day the club is created (uses the trial length from app_settings).
+-- ---------- One free trial per coach ----------
+-- Every email and WhatsApp number that ever started a trial is remembered here, even if the account is later deleted.
+create table if not exists public.trial_history (
+  kind text not null check (kind in ('email', 'phone')),
+  value text not null,
+  first_used timestamptz not null default now(),
+  primary key (kind, value)
+);
+alter table public.trial_history enable row level security;   -- no policies: nobody can read or change it from the website
+
+create or replace function public.norm_email(e text) returns text language sql immutable as $$
+  select case when split_part(lower(trim(e)), '@', 2) in ('gmail.com', 'googlemail.com')
+    then replace(split_part(split_part(lower(trim(e)), '@', 1), '+', 1), '.', '') || '@gmail.com'
+    else split_part(split_part(lower(trim(e)), '@', 1), '+', 1) || '@' || split_part(lower(trim(e)), '@', 2) end;
+$$;
+create or replace function public.norm_phone(p text) returns text language sql immutable as $$
+  select case when d ~ '^0\d{9}$' then '254' || substr(d, 2) when d ~ '^\d{9}$' then '254' || d else d end
+  from (select regexp_replace(coalesce(p, ''), '\D', '', 'g') as d) x;
+$$;
+
 create or replace function public.set_trial() returns trigger language plpgsql security definer set search_path = public as $$
+declare em text; ph text; used boolean;
 begin
   new.owner := auth.uid();
-  new.trial_ends := (current_date + make_interval(months => (select trial_months from public.app_settings where id = 1)))::date;
   new.paid_until := null;
+  select public.norm_email(email) into em from auth.users where id = auth.uid();
+  ph := public.norm_phone(new.data->>'phone');
+  if length(ph) < 10 then raise exception 'please add your WhatsApp number'; end if;
+  select exists (select 1 from public.trial_history where (kind = 'email' and value = em) or (kind = 'phone' and value = ph)) into used;
+  if used then
+    -- free trial already used by this email or phone: no new trial, subscription needed straight away
+    new.trial_ends := current_date - ((select grace_days from public.app_settings where id = 1) + 1);
+    new.data := new.data || '{"trialUsed": true}'::jsonb;
+  else
+    new.trial_ends := (current_date + make_interval(months => (select trial_months from public.app_settings where id = 1)))::date;
+  end if;
+  insert into public.trial_history (kind, value) values ('email', em), ('phone', ph) on conflict do nothing;
   return new;
 end $$;
+
 drop trigger if exists clubs_set_trial on public.clubs;
 create trigger clubs_set_trial before insert on public.clubs for each row execute function public.set_trial();
 

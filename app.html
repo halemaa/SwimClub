@@ -283,7 +283,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 </form></div>
 <div class="ov" id="nOv"><form class="dlg" id="nForm" style="max-width:480px">
   <h2>Set up your club</h2>
-  <p class="how"><b>Welcome!</b> Your <b>3-month free trial</b> starts today. Type your club's name and your WhatsApp number — you can change them later.</p>
+  <p class="how"><b>Welcome!</b> Your <b>3-month free trial</b> starts today. Type your club's name and your WhatsApp number — you can change them later. <span class="hint">One free trial per coach, email and WhatsApp number.</span></p>
   <div class="fg" style="grid-template-columns:minmax(0,1fr)">
     <label>Club name<input id="nClub" required placeholder="e.g. Coach Ali Swim Club"></label>
     <label>Your WhatsApp number<input id="nPhone" type="tel" required placeholder="e.g. 0712 345 678"></label>
@@ -568,7 +568,7 @@ else{
   if(phoneOf(phone).length<10){$('#nMsg').textContent='Please check the WhatsApp number.';return}
   const slug=(name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'club')+'-'+Math.random().toString(36).slice(2,6);
   $('#nMsg').textContent='Setting up…';
-  try{await q(sb.from('clubs').insert({slug,data:{...DEF,club:name,phone}}));$('#nOv').classList.remove('on');$('#nMsg').textContent='';await load();toast('Your club is ready. Your free trial has started!')}
+  try{await q(sb.from('clubs').insert({slug,data:{...DEF,club:name,phone}}));$('#nOv').classList.remove('on');$('#nMsg').textContent='';await load();toast(club?.data?.trialUsed?'Your club is ready. The free trial was already used, so the subscription starts now.':'Your club is ready. Your free trial has started!')}
   catch(err){$('#nMsg').textContent='Could not create the club: '+(err?.message||err)}});
 
  /* subscription */
@@ -589,7 +589,7 @@ else{
   $('#kList').innerHTML=subs.length?'<p class="meta" style="margin-top:12px">Codes you sent</p>'+subs.map(x=>`<div class="row sp" style="border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(x.code)} · ${esc(fd(String(x.created_at).slice(0,10)))}</span><span class="chip ${x.status==='confirmed'?'ok':x.status==='rejected'?'late':''}">${x.status==='confirmed'?'Confirmed':x.status==='rejected'?'Not found — check the code':'Waiting for confirmation'}</span></div>`).join(''):'';
   const was=locked;locked=left<-grace;
   $('#kTitle').textContent=locked?'Subscription due':'Subscription';$('#kClose').style.display=locked?'none':'';
-  $('#kText').textContent=locked?'Your free trial or paid month has ended. Your swimmers and payments are safe, but you can\'t make changes until the subscription is paid.':trial?`You're on the free trial until ${fd(until)} (${Math.max(0,left)} days left). You can pay early at any time.`:`Your subscription is paid until ${fd(until)}.`;
+  $('#kText').textContent=locked&&club.data?.trialUsed&&!club.paid_until?'This email or WhatsApp number has already used its free trial, so there is no new trial. Pay the subscription to start using SwimDesk. Your club is saved and ready.':locked?'Your free trial or paid month has ended. Your swimmers and payments are safe, but you can\'t make changes until the subscription is paid.':trial?`You're on the free trial until ${fd(until)} (${Math.max(0,left)} days left). You can pay early at any time.`:`Your subscription is paid until ${fd(until)}.`;
   if(left>=0){b.className='';b.hidden=left>14;b.innerHTML=`${trial?`Free trial: <b>${left}</b> day${left==1?'':'s'} left.`:`Subscription paid until ${esc(fd(until))}.`} Then ${esc(APP.fee)}. <a href="#" data-sub>Pay now</a>`}
   else if(!locked){b.hidden=false;b.className='due';b.innerHTML=`Subscription due: ${esc(APP.fee)}. Changes will be paused in ${grace+left+1} day${grace+left+1==1?'':'s'}. <a href="#" data-sub style="color:#fff">Pay now</a>`}
   else b.hidden=true;
