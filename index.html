@@ -44,19 +44,31 @@ a{color:inherit}
 .bub{position:absolute;bottom:-40px;z-index:-1;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),rgba(255,255,255,.08) 45%,transparent 60%);animation:rise linear infinite}
 @keyframes rise{0%{transform:translate(0,0)}50%{transform:translate(18px,-50vh)}100%{transform:translate(-10px,-105vh);opacity:0}}
 .hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:center;padding:30px 18px 190px}
-.hero h1{font-size:clamp(44px,8vw,76px);text-shadow:0 4px 24px rgba(0,20,70,.35)}
+.hero h1{font-size:clamp(42px,7vw,68px);text-shadow:0 4px 24px rgba(0,20,70,.35)}
 .hero h1 em{font-style:normal;color:#ffd23f}
 .hero p{font-size:20px;margin:18px 0 26px;max-width:34em;opacity:.95}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .tag{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:99px;font-weight:600;font-size:15px;margin-bottom:16px;backdrop-filter:blur(4px)}
 .tag i{width:9px;height:9px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.3)}
-.swimmer{width:100%;max-width:460px;justify-self:center;filter:drop-shadow(0 16px 30px rgba(0,20,70,.35))}
-.swimmer .arm{transform-origin:206px 146px;animation:stroke 2.4s ease-in-out infinite}
-.swimmer .kick{transform-origin:110px 160px;animation:kick .6s ease-in-out infinite alternate}
-.swimmer .bob{animation:bob 2.4s ease-in-out infinite}
-@keyframes stroke{0%{transform:rotate(-20deg)}50%{transform:rotate(200deg)}100%{transform:rotate(340deg)}}
-@keyframes kick{to{transform:rotate(9deg)}}
-@keyframes bob{50%{transform:translateY(5px)}}
+.hero{grid-template-columns:minmax(0,1fr)!important;max-width:1120px;padding-bottom:250px!important}
+.hero>div{max-width:640px}
+/* the swimmer crosses the pool: in from the left, out on the right, in one long pass */
+.lane{position:absolute;left:0;right:0;bottom:122px;height:170px;z-index:4;pointer-events:none;overflow:visible}
+.swimmer{position:absolute;left:0;top:0;width:min(440px,78vw);filter:drop-shadow(0 14px 26px rgba(0,20,70,.35));
+ transform:translateX(-110%);animation:cross 11s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes cross{0%{transform:translateX(-110%)}78%{transform:translateX(calc(100vw + 10%))}100%{transform:translateX(calc(100vw + 10%))}}
+/* dolphin motion: the whole body rises and dips like a wave */
+.swimmer .dolph{transform-origin:200px 160px;animation:dolphin 1.6s ease-in-out infinite}
+@keyframes dolphin{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-16px) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(14px) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+/* legs together: dolphin kick */
+.swimmer .kick{transform-origin:118px 166px;animation:dkick 1.6s ease-in-out infinite}
+@keyframes dkick{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+/* both arms sweep together (butterfly) */
+.swimmer .arms{transform-origin:226px 150px;animation:fly 1.6s ease-in-out infinite}
+@keyframes fly{0%{transform:rotate(0)}40%{transform:rotate(150deg)}70%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+.swimmer .trail{animation:trail 1.6s ease-in-out infinite}
+@keyframes trail{50%{opacity:.25;transform:translateX(-10px)}}
+@media (prefers-reduced-motion:reduce){.swimmer{transform:translateX(calc(50vw - 50%))}}
 /* waves at the surface */
 .waves{position:absolute;left:0;right:0;bottom:-2px;height:170px;z-index:3}
 .waves svg{position:absolute;bottom:0;width:200%;height:100%}
@@ -66,7 +78,7 @@ a{color:inherit}
 @keyframes sway{to{transform:translateX(-50%)}}
 .ripple{position:absolute;z-index:4;border:2px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:rip 1s ease-out forwards}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
-@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:170px}.swimmer{max-width:340px;order:-1;margin-top:-10px}}
+@media(max-width:780px){.hero{padding-bottom:250px!important}.lane{bottom:105px;height:140px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="3"><animate attributeName="baseFrequency" dur="16s" values=".012;.018;.012" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="40"/></filter></svg>
 
@@ -83,24 +95,23 @@ a{color:inherit}
       <p>Parents sign up online. You see every swimmer by session and age, record M-Pesa payments, and send fee reminders on WhatsApp with one tap.</p>
       <div class="cta"><a class="btn red" href="app.html?start=1">Start my free trial</a><a class="btn ghost" href="app.html">Coach sign in</a></div>
     </div>
-    <svg class="swimmer" viewBox="0 0 400 260" role="img" aria-label="Illustration of a swimmer doing front crawl">
-      <ellipse cx="200" cy="200" rx="190" ry="26" fill="rgba(255,255,255,.18)"/>
-      <g class="bob">
-        <g class="kick"><path d="M40 168 C70 160 95 162 118 160" stroke="#f0b48a" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M42 182 C70 182 96 176 118 170" stroke="#e8a77c" stroke-width="16" stroke-linecap="round" fill="none"/>
-          <circle cx="34" cy="166" r="9" fill="rgba(255,255,255,.7)"/><circle cx="26" cy="182" r="7" fill="rgba(255,255,255,.6)"/></g>
-        <path d="M110 150 C150 136 200 134 236 146 C246 152 244 168 232 172 C196 182 148 182 110 176 Z" fill="#d7232e"/>
-        <path d="M150 140 C170 136 190 136 210 139 L206 176 C186 179 166 179 146 177 Z" fill="#fff" opacity=".9"/>
-        <path d="M170 138 C178 137 186 137 194 137 L192 178 C184 179 176 179 168 178 Z" fill="#1446b8"/>
-        <g class="arm"><path d="M206 146 C236 120 262 104 292 98" stroke="#f0b48a" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="296" cy="97" r="9" fill="#f0b48a"/></g>
-        <path d="M228 168 C262 176 296 178 330 172" stroke="#e8a77c" stroke-width="15" stroke-linecap="round" fill="none"/>
-        <circle cx="262" cy="148" r="24" fill="#f0b48a"/>
-        <path d="M240 146 C240 126 258 118 274 122 C288 126 290 140 286 148 Z" fill="#1446b8"/>
-        <rect x="262" y="140" width="22" height="10" rx="5" fill="#0b1633"/><rect x="266" y="142" width="14" height="6" rx="3" fill="#7fd3ff"/>
-      </g>
-      <path d="M10 200 C60 188 110 212 160 200 S260 188 310 200 380 212 395 204" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>
-      <circle cx="350" cy="150" r="6" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/><circle cx="366" cy="128" r="4" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="356" cy="108" r="3" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
-    </svg>
+
   </div>
+  <div class="lane"><svg class="swimmer" viewBox="0 0 400 260" role="img" aria-label="Illustration of a swimmer doing a dolphin kick across the pool">
+    <g class="trail"><circle cx="40" cy="150" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="22" cy="170" r="5" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><circle cx="14" cy="140" r="4" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+      <path d="M0 196 C40 186 80 206 120 196" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/></g>
+    <g class="dolph">
+      <g class="kick"><path d="M120 160 C96 158 74 160 52 158" stroke="#f0b48a" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M120 172 C96 172 74 174 52 172" stroke="#e8a77c" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <path d="M54 150 L34 160 L54 180 Z" fill="#f0b48a"/></g>
+      <path d="M112 150 C152 136 202 134 238 146 C248 152 246 168 234 172 C198 182 150 182 112 176 Z" fill="#d7232e"/>
+      <path d="M152 140 C172 136 192 136 212 139 L208 176 C188 179 168 179 148 177 Z" fill="#fff" opacity=".9"/>
+      <path d="M172 138 C180 137 188 137 196 137 L194 178 C186 179 178 179 170 178 Z" fill="#1446b8"/>
+      <g class="arms"><path d="M226 150 C258 150 290 146 322 140" stroke="#f0b48a" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M226 160 C258 164 290 164 322 158" stroke="#e8a77c" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="326" cy="140" r="8" fill="#f0b48a"/><circle cx="326" cy="158" r="8" fill="#e8a77c"/></g>
+      <circle cx="264" cy="152" r="24" fill="#f0b48a"/>
+      <path d="M242 150 C242 130 260 122 276 126 C290 130 292 144 288 152 Z" fill="#1446b8"/>
+      <rect x="264" y="144" width="22" height="10" rx="5" fill="#0b1633"/><rect x="268" y="146" width="14" height="6" rx="3" fill="#7fd3ff"/>
+    </g>
+  </svg></div>
   <div class="waves" aria-hidden="true">
     <svg class="w1" viewBox="0 0 2400 170" preserveAspectRatio="none"><path d="M0 70 C200 20 400 120 600 70 S1000 20 1200 70 1600 120 1800 70 2200 20 2400 70 V170 H0Z"/></svg>
     <svg class="w2" viewBox="0 0 2400 170" preserveAspectRatio="none"><path d="M0 90 C150 50 300 130 450 90 S750 50 900 90 1050 130 1200 90 1350 50 1500 90 1800 130 1950 90 2250 50 2400 90 V170 H0Z"/></svg>
