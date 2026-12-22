@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>SwimDesk — admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +31,7 @@ section{margin:26px 0}h2{font-size:28px;margin-bottom:10px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>SwimDesk admin</h1><nav class="anav"><a href="./">Home</a><a href="app.html">Coach desk</a><button id="out" hidden>Sign out</button></nav></div></header>
+<header><div class="wrap"><h1>SwimDesk admin</h1><nav class="anav"><a href="app.html">Coach desk</a><button id="out" hidden>Sign out</button></nav></div></header>
 <main class="wrap">
   <form class="login" id="login" hidden>
     <h2>Admin sign in</h2>
@@ -64,7 +65,7 @@ const C=window.SWIM_CONFIG||{};
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
 let clubs=[],grace=7;
 async function load(){
- const adm=await sb.rpc('is_admin');if(!adm.data){$('#main').hidden=true;$('#login').hidden=false;$('#msg').textContent='This account is not an admin.';return}
+ const adm=await sb.rpc('is_admin');if(!adm.data){$('#main').hidden=true;$('#login').hidden=false;$('#msg').textContent='Page not found.';$('#login').hidden=true;document.title='Not found';return}
  $('#login').hidden=true;$('#main').hidden=false;$('#out').hidden=false;
  const [cl,pp,st]=await Promise.all([sb.rpc('admin_clubs'),sb.from('sub_payments').select('id,club_id,code,amount,created_at').eq('status','pending').order('created_at'),sb.from('app_settings').select('*').eq('id',1).maybeSingle()]);
  clubs=cl.data||[];grace=st.data?.grace_days??7;

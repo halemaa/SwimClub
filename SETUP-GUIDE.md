@@ -29,7 +29,7 @@ You do this once, in about 20 minutes. Everything runs on free plans.
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
-3. Open `https://halemaa.github.io/SwimDesk/admin.html` and sign in.
+3. Open your **private admin link** (kept in your own notes, not linked anywhere on the site) and sign in.
 4. Set the **monthly fee** and **how coaches pay you** (your M-Pesa number or Till), then tap **Save**.
 
 ## How coaches and members fit together
@@ -44,12 +44,12 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 
 ## Running the service
 
-- **New coach:** they sign up on the website. Their 3-month trial starts automatically, and you'll see them in the admin page.
+- **New coach:** they sign up on the website. Their 3-month trial starts automatically, and you'll see them in your admin page.
 - **Payments:**
   1. A coach pays your M-Pesa and types the code in their app.
-  2. The code appears under **Payments to confirm** in the admin page.
+  2. The code appears under **Payments to confirm** in your admin page.
   3. Check it against your M-Pesa SMS, then tap **Confirm — add 1 month**. Their app unlocks.
-- **Special cases** (a discount month, a refund, extra trial time): set **Paid until** for that club in the admin page.
+- **Special cases** (a discount month, a refund, extra trial time): set **Paid until** for that club in your admin page.
 - **Late payers:**
   - In the last 14 days they see a blue banner.
   - After the end date they see a red banner for 7 days.

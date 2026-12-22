@@ -37,7 +37,7 @@ Built by **Halima Said**. © 2026 Halima Said, all rights reserved.
 | `me.html` | Members (swimmers and parents): sessions, fees due, how to pay, receipts |
 | `app.html` | Coaches (sign in or create an account) |
 | `join.html?c=club-link` | Parents (each club has its own link) |
-| `admin.html` | Halima: confirm payments, manage clubs and prices |
+| (private admin link) | Halima only: confirm payments, manage clubs and prices |
 
 ## License
 

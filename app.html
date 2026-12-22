@@ -76,7 +76,7 @@ nav{position:sticky;top:0;z-index:15;background:#0a2a78;border-bottom:3px solid 
   <button data-t="cli" aria-selected="false">Swimmers</button>
   <button data-t="slo" aria-selected="false">Time slots</button>
   <button data-t="pay" aria-selected="false">Payments</button>
-  <hr><button id="setBtn">Club settings</button><button id="helpBtn">How to use this app</button><button id="subBtn">Subscription</button><button id="admBtn" hidden>Admin</button><button id="outBtn">Sign out</button>
+  <hr><button id="setBtn">Club settings</button><button id="helpBtn">How to use this app</button><button id="subBtn">Subscription</button><button id="outBtn">Sign out</button>
 </div></div></nav>
 <header><div class="wrap top">
   <div class="ttl"><div><h1 id="clubName">Swim club</h1><p id="todayLine">Coach desk</p></div></div>
@@ -287,7 +287,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
     <label>Your WhatsApp number<input id="nPhone" type="tel" required placeholder="e.g. 0712 345 678"></label>
   </div>
   <p class="meta" id="nMsg" role="alert"></p>
-  <div class="acts"><a class="btn" href="me.html">I'm a member, not a coach</a><a class="btn" href="admin.html" id="nAdmin" hidden>Go to admin</a><button class="pri" type="submit">Start my free trial</button></div>
+  <div class="acts"><a class="btn" href="me.html">I'm a member, not a coach</a><button class="pri" type="submit">Start my free trial</button></div>
 </form></div>
 <div class="ov" id="kOv"><div class="dlg">
   <div class="row sp"><h2 style="margin:0" id="kTitle">Subscription</h2><button type="button" id="kClose">Close</button></div>
@@ -535,8 +535,6 @@ else{
  const strip=o=>{const c={...o};delete c.id;delete c._member;delete c._invite;return c};
  const lockedMsg=e=>/row-level security|permission/i.test(e?.message||'')?new Error('Your subscription has ended — changes are paused until it is paid.'):e;
  let busy=false,APP={fee:'',pay_to:'',grace_days:7},subs=[];
- sb.rpc('is_admin').then(r=>{if(r.data){$('#admBtn').hidden=false;$('#nAdmin').hidden=false}}).catch(()=>{});
- $('#admBtn').addEventListener('click',()=>location.href='admin.html');
  async function load(){if(busy)return;busy=true;try{
   const [ap,me]=await Promise.all([q(sb.from('app_settings').select('*').eq('id',1).maybeSingle()),q(sb.from('clubs').select('id,slug,data,trial_ends,paid_until').maybeSingle())]);
   if(ap)APP=ap;club=me;
