@@ -1,4 +1,4 @@
-# SwimClub
+# SwimDesk
 
 **Run your swim club from your phone.** A web app for swimming coaches: parents sign up online, and coaches manage swimmers, time slots and fees, with one-tap WhatsApp payment reminders.
 

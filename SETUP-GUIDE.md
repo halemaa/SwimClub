@@ -1,4 +1,4 @@
-# SwimClub: setting up the website (for Halima)
+# SwimDesk: setting up the website (for Halima)
 
 You do this once, in about 20 minutes. Everything runs on free plans.
 
@@ -18,7 +18,7 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 
 ## 2. The website (GitHub Pages)
 
-1. Commit the updated `config.js` to the **SwimClub** repository. You can edit it on GitHub with the pencil icon.
+1. Commit the updated `config.js` to the **SwimClub** repository on GitHub. You can edit it on GitHub with the pencil icon.
 2. **Settings → Pages**: under "Branch", choose **main** and **/ (root)**, then **Save**.
 3. After a minute or two the site is live at **https://halemaa.github.io/SwimClub/**
 

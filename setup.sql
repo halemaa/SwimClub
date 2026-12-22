@@ -1,4 +1,4 @@
--- SwimClub web app: run ONCE in your Supabase project (SQL Editor -> New query -> paste -> Run).
+-- SwimDesk web app: run ONCE in your Supabase project (SQL Editor -> New query -> paste -> Run).
 -- One database for every club. Each club sees only its own data.
 
 -- ---------- Subscription settings (shown on the website and in the app) ----------
