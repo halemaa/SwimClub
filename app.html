@@ -265,6 +265,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
   <h3>First time only</h3><ol><li>☰ → <b>Club settings</b>: check the club name and your WhatsApp number, and type how parents should pay you. Tap <b>Save</b>. Copy your sign-up page link from there and share it with parents.</li><li>☰ → <b>Time slots</b>: add each training session.</li><li>☰ → <b>Swimmers</b>: add your swimmers, or add them from the inbox.</li></ol>
   <h3>Every day</h3><ol><li>Open <b>Today</b>.</li><li>For each swimmer under <b>Due in 2 days</b>, tap <b>Send reminder</b>, then press send in WhatsApp.</li><li>For anyone <b>Overdue</b>, tap <b>Send overdue notice</b>.</li></ol>
   <h3>When someone pays</h3><ol><li>Find the swimmer and tap <b>Record payment</b>.</li><li>Check the amount, type the M-Pesa code if there is one, tap <b>Save payment</b>.</li><li>Tap <b>Send receipt</b> to thank them on WhatsApp. Their next due date moves forward by itself.</li></ol>
+  <h3>Member page for parents</h3><ol><li>When you allocate a session, the WhatsApp message includes a link to their own member page.</li><li>For swimmers you added yourself, tap <b>Invite to member page</b> on their card and send the link.</li><li>Parents then see their swimmer's session, fees due, how to pay you and their receipts.</li></ol>
   <h3>When someone signs up</h3><ol><li>A red number appears on the tray icon (top right). Tap it.</li><li>Check their details and photo, choose their time and tap <b>Allocate &amp; tell client</b>.</li><li>Press send in WhatsApp to tell them.</li></ol>
 </div></div>
 <div class="ov" id="lOv"><form class="dlg" id="lForm" style="max-width:440px">
@@ -286,7 +287,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
     <label>Your WhatsApp number<input id="nPhone" type="tel" required placeholder="e.g. 0712 345 678"></label>
   </div>
   <p class="meta" id="nMsg" role="alert"></p>
-  <div class="acts"><button class="pri" type="submit">Start my free trial</button></div>
+  <div class="acts"><a class="btn" href="me.html">I'm a member, not a coach</a><button class="pri" type="submit">Start my free trial</button></div>
 </form></div>
 <div class="ov" id="kOv"><div class="dlg">
   <div class="row sp"><h2 style="margin:0" id="kTitle">Subscription</h2><button type="button" id="kClose">Close</button></div>
@@ -326,7 +327,7 @@ const t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h<12?'am
 const DEF={club:'Swim club',currency:'KES',pay:'M-Pesa',slots:[],
  tpl:'Hello {contact}, a friendly reminder from {club}: the swimming fee for {swimmer} ({slot}) of {amount} is due on {date}. Please pay via {pay}. Thank you!',
  lateTpl:'Hello {contact}, the swimming fee for {swimmer} of {amount} was due on {date} and is still outstanding. Please pay via {pay} at your earliest convenience. Thank you, {club}.'};
-let club=null,S={...DEF},clients=[],payments=[],db=null,assets=null,slotFilter='',picked=null,photoUrls={};
+let makeInvite=null,club=null,S={...DEF},clients=[],payments=[],db=null,assets=null,slotFilter='',picked=null,photoUrls={};
 const av=(c,sz)=>c.photo&&photoUrls[c.photo]?`<img class="av" alt="" src="${esc(photoUrls[c.photo]||'')}"${sz?` style="width:${sz}px;height:${sz}px"`:''}>`:`<span class="av"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${esc((c.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`;
 const pend=c=>c.status==='pending';
 const slots=()=>(S.slots||[]).map((s,i)=>typeof s==='string'?{id:'s'+i,name:s,days:[],start:'',end:''}:s);
@@ -361,7 +362,7 @@ const card=(c,mode)=>{const st=stOf(c),a=ageOf(c.dob),d=days(today(),c.nextDue||
  return `<div class="card"><div class="row sp"><div class="who">${av(c)}<h3>${esc(c.name)}</h3></div><span class="chip ${st}">${stLabel[st]}</span></div>
  <div class="meta">${esc(slotName(c.slot))} · ${a==null?'age not set':a+' yrs'}${c.contact?' · '+esc(c.contact):''}</div>
  <div class="row"><b>${esc(money(c.fee))}</b><span class="meta">${esc(when)}</span></div>
- <div class="row">${wa}<button data-pay="${esc(c.id)}">Record payment</button>${mode?'':`<button data-edit="${esc(c.id)}">Edit</button>`}${done?`<span class="sent">${esc(done)}</span>`:''}</div></div>`};
+ <div class="row">${wa}<button data-pay="${esc(c.id)}">Record payment</button>${mode?'':`<button data-edit="${esc(c.id)}">Edit</button>${pend(c)?'':c._member?'<span class="sent">✓ On member page</span>':`<button data-invite="${esc(c.id)}">Invite to member page</button>`}`}${done?`<span class="sent">${esc(done)}</span>`:''}</div></div>`};
 const listOr=(arr,mode,empty)=>arr.length?arr.map(c=>card(c,mode)).join(''):`<div class="empty">${empty}</div>`;
 
 function renderTop(){const t=today(),act=clients.filter(c=>c.active!==false&&!pend(c));
@@ -500,10 +501,14 @@ $('#iRead').addEventListener('click',async()=>{if(need())return;const o=parseSig
 const allocMsg=(c,s)=>`Hello ${c.contact||c.name}, welcome to ${S.club}! ${c.name} has been allocated to ${s.name}${slotTime(s)?' ('+slotTime(s)+')':''}. The fee is ${money(c.fee)}${c.nextDue?', first payment due '+fd(c.nextDue):''}.${S.pay?'\nPayment details: '+S.pay:''}\nSee you at the pool!`;
 
 /* clicks on cards */
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-pay],[data-edit],[data-rem],[data-slot],[data-see],[data-pill],[data-alloc],[data-decline]');if(!t)return;const D=t.dataset;
+const memberLink=code=>new URL('signin.html?invite='+encodeURIComponent(code),location.href).href;
+const inviteMsg=(c,code)=>`Hello ${c.contact||c.name}, you can now follow ${c.name}'s swimming on SwimDesk: session times, fees due and receipts.\nTap this link to create your free member account:\n${memberLink(code)}\n(Invite code: ${code})\n${S.club}`;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pay],[data-edit],[data-rem],[data-slot],[data-see],[data-pill],[data-alloc],[data-decline],[data-invite]');if(!t)return;const D=t.dataset;
+ if(D.invite){const c=clients.find(x=>x.id===D.invite);if(!c||!makeInvite)return;try{const code=await makeInvite(c);
+  toast(`Invite ready for ${esc(c.name)}. <a class="btn wa" style="margin-left:8px" target="_blank" rel="noopener" href="${esc(waUrl(c,inviteMsg(c,code)))}">Send on WhatsApp</a>`,true)}catch(err){toast('Could not create the invite: '+(err?.message||err))}return}
  if(D.alloc){const c=clients.find(x=>x.id===D.alloc),s=slotById($('#al_'+D.alloc)?.value);if(!c||need())return;if(!s)return toast('Add a time slot first (menu → Time slots).');
-  const fee=c.fee||s.fee||0;try{await db.doc('clients/'+c.id).update({slot:s.id,status:'',fee,nextDue:c.nextDue||today()});
-  toast(`${esc(c.name)} allocated to ${esc(s.name)}. <a class="btn wa" style="margin-left:8px" target="_blank" rel="noopener" href="${esc(waUrl(c,allocMsg({...c,fee},s)))}">Tell client on WhatsApp</a>`,true)}catch(err){toast('Could not save: '+(err?.message||err))}return}
+  const fee=c.fee||s.fee||0;try{await db.doc('clients/'+c.id).update({slot:s.id,status:'',fee,nextDue:c.nextDue||today()});let code='';try{code=makeInvite?await makeInvite(c):''}catch(_){}
+  toast(`${esc(c.name)} allocated to ${esc(s.name)}. <a class="btn wa" style="margin-left:8px" target="_blank" rel="noopener" href="${esc(waUrl(c,allocMsg({...c,fee},s)+(code?'\n\nFollow sessions, fees and receipts on SwimDesk:\n'+memberLink(code):'')))}">Tell client on WhatsApp</a>`,true)}catch(err){toast('Could not save: '+(err?.message||err))}return}
  if(D.decline){if(t.textContent!=='Tap again'){t.textContent='Tap again';return}const c=clients.find(x=>x.id===D.decline);try{await db.doc('clients/'+D.decline).delete();if(c?.photo&&assets)assets.delete(c.photo).catch(()=>{});toast('Sign-up removed')}catch(err){toast('Could not remove: '+(err?.message||err))}return}
  if(D.edit)iOv.classList.remove('on');
  if(D.pay)openPay(clients.find(c=>c.id===D.pay));
@@ -525,15 +530,15 @@ else{
  const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
  const q=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
  const local=(col,id)=>(col==='clients'?clients:payments).find(x=>x.id===id);
- const strip=o=>{const c={...o};delete c.id;return c};
+ const strip=o=>{const c={...o};delete c.id;delete c._member;delete c._invite;return c};
  const lockedMsg=e=>/row-level security|permission/i.test(e?.message||'')?new Error('Your subscription has ended — changes are paused until it is paid.'):e;
  let busy=false,APP={fee:'',pay_to:'',grace_days:7},subs=[];
  async function load(){if(busy)return;busy=true;try{
   const [ap,me]=await Promise.all([q(sb.from('app_settings').select('*').eq('id',1).maybeSingle()),q(sb.from('clubs').select('id,slug,data,trial_ends,paid_until').maybeSingle())]);
   if(ap)APP=ap;club=me;
   if(!club){note('');$('#nOv').classList.add('on');$('#nClub').focus();return}
-  const [cl,pa,sp]=await Promise.all([q(sb.from('clients').select('id,data').eq('club_id',club.id)),q(sb.from('payments').select('id,data').eq('club_id',club.id)),q(sb.from('sub_payments').select('code,status,created_at').eq('club_id',club.id).order('created_at',{ascending:false}).limit(5))]);
-  S={...DEF,...club.data};clients=cl.map(r=>({...r.data,id:r.id}));payments=pa.map(r=>({...r.data,id:r.id}));subs=sp;note('');renderAll();showSub();
+  const [cl,pa,sp]=await Promise.all([q(sb.from('clients').select('id,data,member_id,invite_code').eq('club_id',club.id)),q(sb.from('payments').select('id,data').eq('club_id',club.id)),q(sb.from('sub_payments').select('code,status,created_at').eq('club_id',club.id).order('created_at',{ascending:false}).limit(5))]);
+  S={...DEF,...club.data};clients=cl.map(r=>({...r.data,id:r.id,_member:!!r.member_id,_invite:r.invite_code||''}));payments=pa.map(r=>({...r.data,id:r.id}));subs=sp;note('');renderAll();showSub();
   const need=[...new Set(clients.map(c=>c.photo).filter(p=>p&&!photoUrls[p]))];
   if(need.length){const u=await q(sb.storage.from('photos').createSignedUrls(need,60*60*24));u.forEach(x=>{if(x.signedUrl)photoUrls[x.path]=x.signedUrl});renderAll()}
  }catch(err){note('Could not load your club: '+(err?.message||err))}finally{busy=false}}
@@ -546,6 +551,11 @@ else{
  assets={upload:async blob=>{const id=club.id+'/coach/'+crypto.randomUUID()+'.jpg';await q(sb.storage.from('photos').upload(id,blob,{contentType:'image/jpeg'}));return{id}},
   delete:async id=>q(sb.storage.from('photos').remove([id]))};
 
+ /* member invites */
+ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+ const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(8)),n=>AB[n%AB.length]).join('');
+ makeInvite=async c=>{if(c._member)return '';if(c._invite)return c._invite;const code=newCode();
+  await q(sb.from('clients').update({invite_code:code}).eq('id',c.id));c._invite=code;return code};
  /* new club */
  $('#nForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('#nClub').value.trim(),phone=$('#nPhone').value.trim();
   if(phoneOf(phone).length<10){$('#nMsg').textContent='Please check the WhatsApp number.';return}
@@ -560,7 +570,7 @@ else{
  $('#kData').addEventListener('click',()=>{const a=document.createElement('a');
   const body='SWIMMERS\n'+csv([['Name','Parent/contact','WhatsApp','Date of birth','Time slot','Fee','Next due','Status'],...clients.map(c=>[c.name,c.contact,c.phone,c.dob,slotName(c.slot),c.fee,c.nextDue,stLabel[stOf(c)]])])+'\n\nPAYMENTS\n'+csv([['Date','Swimmer','Slot','Amount','Method','Ref'],...payments.map(p=>[p.date,p.name,p.slotName,p.amount,p.method,p.ref])]);
   a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='swim-club-data-'+today()+'.csv';document.body.append(a);a.click();a.remove()});
- $('#kOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+ $('#kOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='signin.html?role=coach'});
  $('#kCheck').addEventListener('click',async()=>{await load();if(!locked)toast('Subscription active — thank you!')});
  $('#kClose').addEventListener('click',()=>{if(!locked)kOv.classList.remove('on')});
  $('#subBtn').addEventListener('click',()=>{setMenu(false);showSub(true)});
@@ -595,10 +605,10 @@ else{
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){lOv.classList.remove('on');note('');showReset()}});
  function showReset(){const d=document.createElement('div');d.className='ov on';d.innerHTML='<form class="dlg" style="max-width:420px"><h2>Set a new password</h2><label>New password<input type="password" id="rp" minlength="8" required autocomplete="new-password"></label><div class="acts"><button class="pri">Save password</button></div></form>';
   document.body.append(d);d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:d.querySelector('#rp').value});if(error){toast('Could not save: '+error.message);return}d.remove();toast('Password saved');load()})}
- $('#outBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+ $('#outBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='signin.html?role=coach'});
  const start=new URLSearchParams(location.search).get('start')==='1';
  sb.from('app_settings').select('fee').eq('id',1).maybeSingle().then(r=>{if(r.data)APP={...APP,...r.data};setMode(start?'up':'in')});
- sb.auth.getSession().then(({data})=>{if(data.session)load();else{note('');setMode(start?'up':'in');lOv.classList.add('on');$('#lEmail').focus()}});
+ sb.auth.getSession().then(({data})=>{if(data.session)load();else location.replace('signin.html?role=coach'+(start?'&new=1':''))});
  setInterval(()=>{if(!document.hidden&&!lOv.classList.contains('on'))load()},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lOv.classList.contains('on'))load()});
 }

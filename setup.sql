@@ -83,12 +83,19 @@ create table if not exists public.payments (
 );
 create index if not exists clients_club on public.clients (club_id);
 create index if not exists payments_club on public.payments (club_id);
+-- Link to a member account (parent or adult swimmer) and the coach's one-time invite code
+alter table public.clients add column if not exists member_id uuid references auth.users on delete set null;
+alter table public.clients add column if not exists invite_code text unique;
+create index if not exists clients_member on public.clients (member_id);
+-- Coaches can change a swimmer's details and invite code, but never who the member account is
+revoke update on public.clients from authenticated, anon;
+grant update (id, club_id, data, invite_code) on public.clients to authenticated;
 alter table public.clients enable row level security;
 alter table public.payments enable row level security;
 
 -- Owners can always READ (and download) their data; they can CHANGE it only while the subscription is active.
 create policy "owner reads swimmers"  on public.clients  for select to authenticated using (public.owns_club(club_id));
-create policy "owner adds swimmers"   on public.clients  for insert to authenticated with check (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner adds swimmers"   on public.clients  for insert to authenticated with check (public.owns_club(club_id) and public.club_active(club_id) and member_id is null);
 create policy "owner edits swimmers"  on public.clients  for update to authenticated using (public.owns_club(club_id) and public.club_active(club_id)) with check (public.owns_club(club_id) and public.club_active(club_id));
 create policy "owner removes swimmers" on public.clients for delete to authenticated using (public.owns_club(club_id) and public.club_active(club_id));
 create policy "owner reads payments"  on public.payments for select to authenticated using (public.owns_club(club_id));
@@ -98,7 +105,7 @@ create policy "owner removes payments" on public.payments for delete to authenti
 
 -- Parents' sign-up page: may only ADD a pending sign-up to an existing club. Never read anything.
 create policy "public adds sign-ups" on public.clients for insert to anon
-  with check (data->>'status' = 'pending' and public.club_exists(club_id::text));
+  with check (data->>'status' = 'pending' and member_id is null and invite_code is null and public.club_exists(club_id::text));
 
 create or replace function public.slot_counts(p_club uuid) returns table (slot_id text, taken bigint)
 language sql stable security definer set search_path = public as $$
@@ -106,6 +113,39 @@ language sql stable security definer set search_path = public as $$
   where club_id = p_club and coalesce(data->>'status','') <> 'pending'
     and coalesce((data->>'active')::boolean, true) and coalesce(data->>'slot','') <> ''
   group by 1;
+$$;
+
+-- ---------- Members (swimmers and parents) ----------
+-- A swimmer record can be linked to one member account (the parent, or an adult swimmer).
+
+-- Members can read their own swimmers, and the payments recorded for them. They cannot change anything.
+create policy "member reads own swimmers" on public.clients for select to authenticated using (member_id = auth.uid());
+create policy "member reads own payments" on public.payments for select to authenticated
+  using (exists (select 1 from public.clients c where c.id = payments.data->>'clientId' and c.member_id = auth.uid()));
+
+-- Club details a member needs (name, coach WhatsApp, how to pay, sessions) for the clubs their swimmers belong to.
+create or replace function public.my_clubs() returns table (id uuid, slug text, data jsonb)
+language sql stable security definer set search_path = public as $$
+  select distinct cl.id, cl.slug, cl.data from public.clubs cl join public.clients c on c.club_id = cl.id where c.member_id = auth.uid();
+$$;
+
+-- A member links a swimmer to their account with the invite code the coach sent.
+create or replace function public.claim_swimmer(p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text;
+begin
+  if auth.uid() is null then raise exception 'please sign in first'; end if;
+  update public.clients set member_id = auth.uid(), invite_code = null
+    where invite_code = upper(trim(p_code)) and member_id is null
+    returning data->>'name' into n;
+  if n is null then raise exception 'this invite code is not valid or was already used'; end if;
+  return n;
+end $$;
+
+-- What the signed-in person is: a coach (owns a club), a member (has swimmers), or both.
+create or replace function public.whoami() returns table (is_coach boolean, swimmers bigint)
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.clubs where owner = auth.uid()), (select count(*) from public.clients where member_id = auth.uid());
 $$;
 
 -- ---------- Subscription payments (coach reports M-Pesa code, you confirm) ----------
@@ -162,6 +202,8 @@ revoke all on function public.admin_clubs(), public.admin_confirm(uuid,int), pub
 grant execute on function public.admin_clubs(), public.admin_confirm(uuid,int), public.admin_reject(uuid), public.admin_set_paid(uuid,date), public.admin_update_settings(text,text) to authenticated;
 revoke all on function public.get_club(text), public.slot_counts(uuid) from public;
 grant execute on function public.get_club(text), public.slot_counts(uuid) to anon, authenticated;
+revoke all on function public.my_clubs(), public.claim_swimmer(text), public.whoami() from public, anon;
+grant execute on function public.my_clubs(), public.claim_swimmer(text), public.whoami() to authenticated;
 grant execute on function public.is_admin(), public.club_active(uuid), public.owns_club(uuid), public.club_exists(text) to anon, authenticated;
 
 -- ---------- Photos (private) ----------
@@ -172,6 +214,8 @@ on conflict (id) do nothing;
 create policy "public uploads sign-up photo" on storage.objects for insert to anon
   with check (bucket_id = 'photos' and (storage.foldername(name))[2] = 'signups'
               and public.club_exists((storage.foldername(name))[1]));
+create policy "member sees own swimmer photo" on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and exists (select 1 from public.clients c where c.member_id = auth.uid() and c.data->>'photo' = storage.objects.name));
 create policy "owner manages own photos" on storage.objects for all to authenticated
   using (bucket_id = 'photos' and exists (select 1 from public.clubs where id::text = (storage.foldername(name))[1] and owner = auth.uid()))
   with check (bucket_id = 'photos' and exists (select 1 from public.clubs where id::text = (storage.foldername(name))[1] and owner = auth.uid()));

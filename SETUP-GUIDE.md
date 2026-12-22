@@ -8,11 +8,11 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 2. **SQL Editor → New query**: paste all of `setup.sql` and tap **Run**. It should say *Success*.
 3. **Project Settings → API Keys**: copy the **Project URL** and the **Publishable key** into `config.js`.
 4. **Authentication → URL Configuration**:
-   - Set **Site URL** to `https://halemaa.github.io/SwimDesk/app.html`
+   - Set **Site URL** to `https://halemaa.github.io/SwimDesk/signin.html`
    - Add `https://halemaa.github.io/SwimDesk/**` under **Redirect URLs**
 
-   This makes confirmation and password emails open your app.
-5. **Authentication → Sign In / Providers → Email**: keep **Allow new users to sign up** **on**, because coaches create their own accounts.
+   This makes confirmation and password emails open the SwimDesk sign-in page.
+5. **Authentication → Sign In / Providers → Email**: keep **Allow new users to sign up** **on**, because coaches and members create their own accounts.
    - Supabase's built-in email sends only a few emails per hour. While you have few coaches, you can turn **Confirm email** off so new coaches start straight away.
    - Later, connect a free email service (for example Resend or Brevo) under **Authentication → Emails → SMTP Settings** and turn confirmation back on.
 
@@ -24,13 +24,23 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 
 ## 3. Make yourself the admin
 
-1. Open `https://halemaa.github.io/SwimDesk/app.html` and **create an account** with your email. You can skip setting up a club.
+1. Open `https://halemaa.github.io/SwimDesk/signin.html`, choose **I'm a coach → Create account** and sign up with your email. You can skip setting up a club.
 2. In Supabase **SQL Editor**, run this with your own email:
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
 3. Open `https://halemaa.github.io/SwimDesk/admin.html` and sign in.
 4. Set the **monthly fee** and **how coaches pay you** (your M-Pesa number or Till), then tap **Save**.
+
+## How coaches and members fit together
+
+- **Everyone signs in at one place:** `signin.html`. People choose **I'm a coach** or **I'm a member**.
+- **Coaches** get the coach desk (`app.html`): sessions, swimmers, payments, reminders and an inbox for sign-ups.
+- **Members** (swimmers and parents) get their member page (`me.html`). It shows their swimmer's session, fees due, how to pay and payment history. Members can only see their own swimmers and can't change anything.
+- **Linking a family:**
+  - When a coach allocates a session, the WhatsApp message includes a one-time member link.
+  - For swimmers the coach added by hand, there's an **Invite to member page** button on the swimmer's card.
+- **New families** still register with no account through the club's sign-up link, or with the club code under **Sign in → I'm a member**.
 
 ## Running the service
 

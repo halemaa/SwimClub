@@ -97,7 +97,7 @@ a{color:inherit}
       <span class="tag"><i></i>3 months free · no card needed</span>
       <h1 class="welcome">Welcome to <em>SwimDesk</em></h1>
       <p class="sub">Run your swim club from your phone.</p>
-      <div class="cta"><a class="btn red" href="app.html?start=1">Start my free trial</a><a class="btn ghost" href="signin.html">Sign in</a></div>
+      <div class="cta"><a class="btn red" href="signin.html?role=coach&amp;new=1">Start my free trial</a><a class="btn ghost" href="signin.html">Sign in</a></div>
     </div>
 
   </div>
@@ -145,6 +145,21 @@ section.s{padding:56px 0}section.s h2{font-size:clamp(34px,5vw,50px);margin-bott
 </div></section>
 
 <style>
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.mem div{border:3px solid var(--line);border-radius:20px;padding:20px}.mem div:first-child{border-color:#1446b8}.mem div:last-child{border-color:#d7232e}
+.mem h3{font-size:28px;margin-bottom:6px}.mem ul{margin:0;padding-left:1.2em}
+@media(max-width:700px){.mem{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="s" style="padding-top:0"><div class="wrap">
+  <h2>One app for the whole club</h2>
+  <p class="lead">Coaches and the families they train use the same SwimDesk, each with their own view.</p>
+  <div class="mem">
+    <div><h3>For coaches</h3><ul><li>Sessions, swimmers and age groups</li><li>Sign-ups arrive in your inbox</li><li>Record payments and send reminders</li></ul></div>
+    <div><h3>For swimmers and parents</h3><ul><li>See your session times</li><li>Know what's due and how to pay</li><li>Keep every receipt in one place</li></ul></div>
+  </div>
+</div></section>
+
+<style>
 .how{position:relative;background:linear-gradient(#1460c4,#0a3b93);color:#fff;overflow:hidden}
 .how::before,.how::after{content:"";position:absolute;left:0;right:0;height:60px;background:var(--bg);
  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V30C1050 60 900 0 750 30S450 60 300 30 150 0 0 30Z'/%3E%3C/svg%3E") 0 0/100% 100%;
@@ -182,9 +197,9 @@ section.s{padding:56px 0}section.s h2{font-size:clamp(34px,5vw,50px);margin-bott
   <p class="lead">Try everything free. Pay only if it helps your club.</p>
   <div class="price">
     <div><span>First 3 months</span><b>Free</b>Every feature, no card and no commitment.</div>
-    <div class="main"><span>After the trial</span><b id="fee">Monthly fee</b>Pay by M-Pesa. Cancel any time.<ul><li>Unlimited swimmers and sessions</li><li>Download your data whenever you like</li></ul></div>
+    <div class="main"><span>After the trial</span><b id="fee">Monthly fee</b>Pay by M-Pesa. Cancel any time.<ul><li>Unlimited swimmers and sessions</li><li>Download your data whenever you like</li><li>Free member page for every family</li></ul></div>
   </div>
-  <p style="margin-top:26px"><a class="btn red" href="app.html?start=1">Start my free trial</a></p>
+  <p style="margin-top:26px"><a class="btn red" href="signin.html?role=coach&amp;new=1">Start my free trial</a></p>
 </div></section>
 
 <script src="config.js"></script>

@@ -17,6 +17,7 @@ Built by **Halima Said**. © 2026 Halima Said, all rights reserved.
 - **Subscription:**
   - Coaches pay by M-Pesa and enter the code in the app. The admin confirms it, which adds a month.
   - There are reminder banners before the end, then 7 days' grace. After that, changes are paused until payment. Reading and downloading data always works.
+- **Member page for families:** coaches send a one-time invite link on WhatsApp. Parents create a free account and see their swimmer's session, fees due, how to pay and payment history. Members can only read their own swimmers.
 - **Admin dashboard:** all clubs and their status, payments waiting for confirmation, and the price setting.
 
 ## How it's built
@@ -32,7 +33,8 @@ Built by **Halima Said**. © 2026 Halima Said, all rights reserved.
 | Page | Who uses it |
 |---|---|
 | `index.html` | Public website and pricing |
-| `signin.html` | One sign-in page: choose coach or member |
+| `signin.html` | One sign-in for everyone: choose coach or member, sign in or create an account |
+| `me.html` | Members (swimmers and parents): sessions, fees due, how to pay, receipts |
 | `app.html` | Coaches (sign in or create an account) |
 | `join.html?c=club-link` | Parents (each club has its own link) |
 | `admin.html` | Halima: confirm payments, manage clubs and prices |

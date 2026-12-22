@@ -1,24 +1,15 @@
-// Shared footer: name and copyright (the name comes from CONTACT.NAME in config.js)
+// Shared footer: one copyright line (name from CONTACT.NAME in config.js)
 (function () {
   var C = (window.SWIM_CONFIG && window.SWIM_CONFIG.CONTACT) || {};
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var name = String(C.NAME || 'Halima Said').replace(/[&<>"']/g, '');
   var f = document.createElement('footer');
   f.className = 'site-foot';
-  f.innerHTML =
-    '<svg class="site-foot-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C150 40 300 0 450 20 S750 40 900 20 1050 0 1200 20 V40 H0Z"/></svg>' +
-    '<div class="site-foot-in">' +
-    '<div><b>SwimDesk</b><br><span>Run your swim club from your phone.</span></div>' +
-    '<div class="site-foot-copy">&copy; ' + new Date().getFullYear() + ' ' + esc(C.NAME || 'Halima Said') + '. All rights reserved.</div>' +
-    '</div>';
+  f.innerHTML = '<svg class="site-foot-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 C150 30 300 0 450 15 S750 30 900 15 1050 0 1200 15 V30 H0Z"/></svg>' +
+    '<p>&copy; ' + new Date().getFullYear() + ' ' + name + ' &middot; SwimDesk</p>';
   var st = document.createElement('style');
-  st.textContent =
-    '.site-foot{position:relative;background:#0a2a78;color:#fff;margin-top:40px;border-bottom:8px solid #d7232e;font:15px/1.6 Barlow,system-ui,sans-serif}' +
-    '.site-foot-wave{position:absolute;left:0;right:0;top:-39px;width:100%;height:40px;fill:#0a2a78}' +
-    '.site-foot-in{max-width:1100px;margin:0 auto;padding:26px 16px 30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:18px}' +
-    '.site-foot b{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.01em}' +
-    '.site-foot a{color:#fff;text-underline-offset:3px}.site-foot span{opacity:.85}' +
-    '.site-foot-copy{opacity:.85;font-size:14px;text-align:right}' +
-    '@media(max-width:700px){.site-foot-in{grid-template-columns:minmax(0,1fr)}.site-foot-copy{text-align:left}}';
+  st.textContent = '.site-foot{position:relative;background:#0a2a78;color:#fff;margin-top:36px;border-bottom:6px solid #d7232e;text-align:center;font:14px/1.5 Barlow,system-ui,sans-serif}' +
+    '.site-foot p{margin:0;padding:14px 16px;opacity:.9}' +
+    '.site-foot-wave{position:absolute;left:0;right:0;top:-29px;width:100%;height:30px;fill:#0a2a78}';
   document.head.appendChild(st);
   var go = function () { document.body.appendChild(f); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
