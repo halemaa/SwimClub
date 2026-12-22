@@ -366,6 +366,7 @@ const card=(c,mode)=>{const st=stOf(c),a=ageOf(c.dob),d=days(today(),c.nextDue||
  const wa=mode?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(waUrl(c,fill(late?S.lateTpl:S.tpl,c)))}" data-rem="${esc(c.id)}">${late?'Send overdue notice':'Send reminder'}</a>`:'';
  return `<div class="card"><div class="row sp"><div class="who">${av(c)}<h3>${esc(c.name)}</h3></div><span class="chip ${st}">${stLabel[st]}</span></div>
  <div class="meta">${esc(slotName(c.slot))} · ${a==null?'age not set':a+' yrs'}${c.contact?' · '+esc(c.contact):''}</div>
+ ${c.memberNotes?`<div class="meta" style="background:var(--aqua);border-radius:8px;padding:6px 8px"><b>Parent's note:</b> ${esc(c.memberNotes)}</div>`:''}
  <div class="row"><b>${esc(money(c.fee))}</b><span class="meta">${esc(when)}</span></div>
  <div class="row">${wa}<button data-pay="${esc(c.id)}">Record payment</button>${mode?'':`<button data-edit="${esc(c.id)}">Edit</button>${pend(c)?'':c._member?'<span class="sent">✓ On member page</span>':`<button data-invite="${esc(c.id)}">Invite to member page</button>`}`}${done?`<span class="sent">${esc(done)}</span>`:''}</div></div>`};
 const listOr=(arr,mode,empty)=>arr.length?arr.map(c=>card(c,mode)).join(''):`<div class="empty">${empty}</div>`;

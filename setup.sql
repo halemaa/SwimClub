@@ -148,6 +148,32 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.clubs where owner = auth.uid()), (select count(*) from public.clients where member_id = auth.uid());
 $$;
 
+-- ---------- Members edit their own swimmer's details (not sessions, fees or payments) ----------
+create or replace function public.member_update_swimmer(p_id text, p_contact text, p_phone text, p_dob text, p_notes text, p_photo text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare cid uuid;
+begin
+  if auth.uid() is null then raise exception 'please sign in first'; end if;
+  select club_id into cid from public.clients where id = p_id and member_id = auth.uid();
+  if cid is null then raise exception 'this swimmer is not linked to your account'; end if;
+  if length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) < 9 or length(p_phone) > 20 then raise exception 'please check the WhatsApp number'; end if;
+  if length(coalesce(p_contact, '')) > 80 or length(coalesce(p_notes, '')) > 500 then raise exception 'some details are too long'; end if;
+  if coalesce(p_dob, '') <> '' and (p_dob !~ '^\d{4}-\d{2}-\d{2}$' or p_dob::date > current_date) then raise exception 'please check the date of birth'; end if;
+  if coalesce(p_photo, '') <> '' and p_photo !~ ('^' || cid::text || '/members/[A-Za-z0-9-]+\.jpg$') then raise exception 'photo not accepted'; end if;
+  update public.clients set data = data
+      || jsonb_build_object('contact', trim(coalesce(p_contact, '')), 'phone', trim(p_phone), 'dob', coalesce(p_dob, ''),
+                            'memberNotes', trim(coalesce(p_notes, '')), 'memberUpdated', to_char(now(), 'YYYY-MM-DD'))
+      || case when coalesce(p_photo, '') <> '' then jsonb_build_object('photo', p_photo) else '{}'::jsonb end
+    where id = p_id and member_id = auth.uid();
+end $$;
+revoke all on function public.member_update_swimmer(text, text, text, text, text, text) from public, anon;
+grant execute on function public.member_update_swimmer(text, text, text, text, text, text) to authenticated;
+
+-- Members may upload a new photo of their own swimmer into <club id>/members/
+create policy "member uploads swimmer photo" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[2] = 'members'
+              and exists (select 1 from public.clients c where c.member_id = auth.uid() and c.club_id::text = (storage.foldername(name))[1]));
+
 -- ---------- Subscription payments (coach reports M-Pesa code, you confirm) ----------
 create table if not exists public.sub_payments (
   id uuid primary key default gen_random_uuid(),
