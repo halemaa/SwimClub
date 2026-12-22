@@ -115,7 +115,8 @@ if(invite){$('#inviteBox').hidden=false;$('#title').textContent='Member account'
 if(role)setRole(role);
 
 const C=window.SWIM_CONFIG||{};
-if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#msg').textContent='Sign-in isn\'t set up yet.';$('#msg').className='msg bad'}
+const hardOut=to=>{try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=to};
+if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#msg').textContent='SwimDesk is not connected to its database yet, so signing in is switched off for now.';$('#msg').className='msg bad';$('#out').addEventListener('click',()=>hardOut('signin.html'))}
 else{
  const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
  const here=()=>location.origin+location.pathname+'?role='+encodeURIComponent(role||'member')+(invite?'&invite='+encodeURIComponent(invite):'');
@@ -137,7 +138,7 @@ else{
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){$('#flow').hidden=true;$('#signedIn').hidden=true;$('#resetForm').hidden=false;$('#title').textContent='New password';$('#lead').textContent='Almost there.'}});
  $('#resetForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#newPass').value});
   $('#resetMsg').className=error?'msg bad':'msg good';$('#resetMsg').textContent=error?'Could not save: '+error.message:'Password saved. Taking you in…';if(!error)setTimeout(after,900)});
- $('#out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+ $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html')});
  $('#toCoach').addEventListener('click',()=>location.href='app.html');$('#toMember').addEventListener('click',()=>location.href='me.html');$('#toChoose').addEventListener('click',after);
  sb.auth.getSession().then(async({data})=>{if(!data.session||!$('#resetForm').hidden)return;
   if(invite){after();return}

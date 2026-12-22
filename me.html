@@ -85,7 +85,8 @@ const CC=String(window.SWIM_CONFIG?.COUNTRY_CODE||'254');
 const phoneOf=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0')&&d.length==10)d=CC+d.slice(1);else if(d.length==9)d=CC+d;return d};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)};
 const C=window.SWIM_CONFIG||{};
-if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk isn\'t set up yet.'}
+const hardOut=to=>{try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=to};
+if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk is not connected to its database yet, so member pages are switched off for now.';$('#out').addEventListener('click',()=>hardOut('signin.html?role=member'))}
 else{
  const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
  let sw=[],pays=[],clubs={},photos={};
@@ -123,7 +124,7 @@ else{
   const r=await sb.rpc('claim_swimmer',{p_code:$('#code').value});
   if(r.error){m.className='msg bad';m.textContent=/not valid/.test(r.error.message)?'That code isn\'t valid or was already used. Please check it with your coach.':r.error.message;return}
   m.className='msg good';m.textContent=r.data+' was added.';$('#code').value='';load()});
- $('#out').addEventListener('click',async()=>{await sb.auth.signOut();location.href='signin.html?role=member'});
+ $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=member')});
  sb.auth.getSession().then(({data})=>{if(!data.session){location.replace('signin.html?role=member');return}
   if(new URLSearchParams(location.search).get('linked')){toast('Your swimmer is now linked to your account.');history.replaceState(null,'',location.pathname)}
   load()});
