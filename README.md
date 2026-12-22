@@ -2,7 +2,7 @@
 
 **Run your swim club from your phone.** A web app for swimming coaches: parents sign up online, and coaches manage swimmers, time slots and fees, with one-tap WhatsApp payment reminders.
 
-**3 months free, then a monthly subscription.** Start at https://halemaa.github.io/SwimClub/
+**3 months free, then a monthly subscription.** Start at https://halemaa.github.io/SwimDesk/
 
 Built by **Halima Said**. © 2026 Halima Said, all rights reserved.
 

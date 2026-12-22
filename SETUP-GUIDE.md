@@ -8,8 +8,8 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 2. **SQL Editor → New query**: paste all of `setup.sql` and tap **Run**. It should say *Success*.
 3. **Project Settings → API Keys**: copy the **Project URL** and the **Publishable key** into `config.js`.
 4. **Authentication → URL Configuration**:
-   - Set **Site URL** to `https://halemaa.github.io/SwimClub/app.html`
-   - Add `https://halemaa.github.io/SwimClub/**` under **Redirect URLs**
+   - Set **Site URL** to `https://halemaa.github.io/SwimDesk/app.html`
+   - Add `https://halemaa.github.io/SwimDesk/**` under **Redirect URLs**
 
    This makes confirmation and password emails open your app.
 5. **Authentication → Sign In / Providers → Email**: keep **Allow new users to sign up** **on**, because coaches create their own accounts.
@@ -18,18 +18,18 @@ You do this once, in about 20 minutes. Everything runs on free plans.
 
 ## 2. The website (GitHub Pages)
 
-1. Commit the updated `config.js` to the **SwimClub** repository on GitHub. You can edit it on GitHub with the pencil icon.
+1. Commit the updated `config.js` to the **SwimDesk** repository on GitHub. You can edit it on GitHub with the pencil icon.
 2. **Settings → Pages**: under "Branch", choose **main** and **/ (root)**, then **Save**.
-3. After a minute or two the site is live at **https://halemaa.github.io/SwimClub/**
+3. After a minute or two the site is live at **https://halemaa.github.io/SwimDesk/**
 
 ## 3. Make yourself the admin
 
-1. Open `https://halemaa.github.io/SwimClub/app.html` and **create an account** with your email. You can skip setting up a club.
+1. Open `https://halemaa.github.io/SwimDesk/app.html` and **create an account** with your email. You can skip setting up a club.
 2. In Supabase **SQL Editor**, run this with your own email:
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
-3. Open `https://halemaa.github.io/SwimClub/admin.html` and sign in.
+3. Open `https://halemaa.github.io/SwimDesk/admin.html` and sign in.
 4. Set the **monthly fee** and **how coaches pay you** (your M-Pesa number or Till), then tap **Save**.
 
 ## Running the service
