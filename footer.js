@@ -12,21 +12,11 @@
     '.site-foot-hq{color:inherit;text-decoration:none;opacity:.3;font-size:11px;padding:6px 4px;margin-left:2px}.site-foot-hq:hover,.site-foot-hq:focus-visible{opacity:.8}' +
     '.site-foot-wave{position:absolute;left:0;right:0;top:-29px;width:100%;height:30px;fill:#0a2a78}';
   document.head.appendChild(st);
-  // The admin dot appears only when the signed-in account is the admin
-  var admin = function () {
-    var S = window.SWIM_CONFIG || {};
-    if (!window.supabase || !S.SUPABASE_URL || /YOUR-/.test(S.SUPABASE_URL + S.SUPABASE_KEY)) return;
-    var c = window.supabase.createClient(S.SUPABASE_URL, S.SUPABASE_KEY, { auth: { storageKey: 'sb-' + S.SUPABASE_URL.split('//')[1].split('.')[0] + '-auth-token' } });
-    c.auth.getSession().then(function (r) {
-      if (!r.data.session) return;
-      return c.rpc('is_admin').then(function (a) {
-        if (!a.data || f.querySelector('.site-foot-hq')) return;
-        var d = document.createElement('a'); d.className = 'site-foot-hq'; d.href = 'hq-7jaaoqdgi6kb.html'; d.rel = 'nofollow'; d.setAttribute('aria-label', 'Admin'); d.innerHTML = '&bull;';
-        f.querySelector('p').appendChild(d);
-      });
-    }).catch(function () {});
-  };
-  if (document.readyState === 'complete') setTimeout(admin, 300); else window.addEventListener('load', function () { setTimeout(admin, 300); });
+  // Small admin dot: only in the footer of the sign-in page
+  if (/signin\.html$/.test(location.pathname)) {
+    var d = document.createElement('a'); d.className = 'site-foot-hq'; d.href = 'hq-7jaaoqdgi6kb.html'; d.rel = 'nofollow'; d.setAttribute('aria-label', 'Admin'); d.innerHTML = '&bull;';
+    f.querySelector('p').appendChild(d);
+  }
   var go = function () { document.body.appendChild(f); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
