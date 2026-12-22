@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwimDesk — members</title>
+<title>SwimDesk — sign in</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#061331);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--aqua:light-dark(#e6f1fb,#0c2350);--line:light-dark(#d3dcef,#1f3566);--red:light-dark(#c8102e,#ff5a64)}
@@ -19,7 +19,7 @@ header a{color:#fff;font-weight:600;text-decoration:none}
 header h1{font-size:clamp(36px,8vw,54px);padding:20px 0 10px}
 header p{margin:0;padding-bottom:40px;font-size:19px;opacity:.95}
 .wv{display:block;width:100%;height:30px;margin-top:-1px}
-main{padding:24px 0 20px}
+main{padding:24px 0 70px}
 .how{background:var(--aqua);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 label{display:block;font-size:15px;font-weight:600;color:var(--mute)}
 input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:6px}
@@ -27,15 +27,31 @@ button{width:100%;min-height:56px;border:0;border-radius:14px;background:#d7232e
 .err{color:var(--red);font-weight:600;min-height:24px;margin-top:8px}
 .card{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:26px}
 .card h2{font-size:26px;margin-bottom:6px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.who button{margin:0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--aqua);color:var(--ink);border:3px solid var(--line);font:700 24px "Barlow Condensed",sans-serif;border-radius:18px}
+.who button small{font:500 15px Barlow,sans-serif;color:var(--mute)}
+.who button[aria-pressed=true]{border-color:#1446b8;background:#1446b8;color:#fff}.who button[aria-pressed=true] small{color:#dce9ff}
+.who svg{width:48px;height:48px}
+#memberBox[hidden],#coachBox[hidden]{display:none}
+a.go{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:#d7232e;color:#fff;font:700 22px "Barlow Condensed",sans-serif;text-decoration:none;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
-  <div class="bar"><a class="logo" href="./">SwimDesk</a><a href="app.html">Coach sign in</a></div>
-  <div class="wrap"><h1>Member sign in</h1><p>For swimmers and parents of a SwimDesk club.</p></div>
+  <div class="bar"><a class="logo" href="./">SwimDesk</a><a href="./">Home</a></div>
+  <div class="wrap"><h1>Sign in</h1><p>First, tell us who you are.</p></div>
   <svg class="wv" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V14C1100 30 1000 0 900 14S700 30 600 14 400 0 300 14 100 30 0 14Z" fill="#0a3b93"/></svg>
 </header>
 <main class="wrap">
+  <div class="who" role="group" aria-label="I am a">
+    <button type="button" id="bCoach" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="9" fill="currentColor"/><path d="M7 44c1-10 8-16 17-16s16 6 17 16Z" fill="currentColor"/><path d="M30 33h10v6H30z" fill="#d7232e"/></svg>I'm a coach<small>I run a swim club</small></button>
+    <button type="button" id="bMember" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7" fill="currentColor"/><circle cx="33" cy="19" r="5.5" fill="currentColor"/><path d="M3 42c1-8 6-13 14-13s13 5 14 13Z" fill="currentColor"/><path d="M26 42c.8-6 4-9.5 7-9.5s7 3.5 8 9.5Z" fill="currentColor" opacity=".8"/></svg>I'm a member<small>Swimmer or parent</small></button>
+  </div>
+  <div id="coachBox" hidden>
+    <p class="how"><b>Coaches:</b> sign in to manage your swimmers, sessions and payments. New here? You can create an account on the next screen — the first 3 months are free.</p>
+    <a class="go" href="app.html">Continue as coach</a>
+  </div>
+  <div id="memberBox" hidden>
   <form id="f">
     <p class="how"><b>What to do:</b> type the club code your coach gave you, or paste the whole link, then tap <b>Go to my club</b>.</p>
     <label for="code">Club code or link</label>
@@ -47,11 +63,17 @@ button{width:100%;min-height:56px;border:0;border-radius:14px;background:#d7232e
     <h2>Already a member?</h2>
     <p style="margin:0">Your coach looks after your registration, sessions and payments. For any change, or a copy of a receipt, message your coach on WhatsApp.</p>
   </div>
+  </div>
 </main>
 <script src="config.js"></script>
 <script src="footer.js"></script>
 <script>
 {
+ const bC=document.getElementById('bCoach'),bM=document.getElementById('bMember'),cB=document.getElementById('coachBox'),mB=document.getElementById('memberBox');
+ const pick=r=>{bC.setAttribute('aria-pressed',r==='coach');bM.setAttribute('aria-pressed',r==='member');cB.hidden=r!=='coach';mB.hidden=r!=='member';try{localStorage.setItem('swimdesk-role',r)}catch(e){}
+  if(r==='member')document.getElementById('code').focus()};
+ bC.addEventListener('click',()=>pick('coach'));bM.addEventListener('click',()=>pick('member'));
+ try{const r=localStorage.getItem('swimdesk-role');if(r)pick(r)}catch(e){}
  const f=document.getElementById('f'),inp=document.getElementById('code'),err=document.getElementById('err');
  f.addEventListener('submit',e=>{e.preventDefault();let v=inp.value.trim();
   const m=v.match(/[?&]c=([^&#\s]+)/);if(m)v=decodeURIComponent(m[1]);

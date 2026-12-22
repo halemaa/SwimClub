@@ -32,6 +32,7 @@ Built by **Halima Said**. © 2026 Halima Said, all rights reserved.
 | Page | Who uses it |
 |---|---|
 | `index.html` | Public website and pricing |
+| `signin.html` | One sign-in page: choose coach or member |
 | `app.html` | Coaches (sign in or create an account) |
 | `join.html?c=club-link` | Parents (each club has its own link) |
 | `admin.html` | Halima: confirm payments, manage clubs and prices |
