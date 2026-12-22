@@ -5,12 +5,7 @@ window.SWIM_CONFIG = {
   SUPABASE_KEY: 'YOUR-PUBLISHABLE-KEY',
   COUNTRY_CODE: '254', // turns local numbers like 0712 345 678 into WhatsApp numbers (254 = Kenya)
 
-  // Shown in the footer of every page. Leave a line empty ('') to hide it.
-  CONTACT: {
-    NAME: 'Halima Said',
-    EMAIL: '',
-    PHONE: '',
-    WHATSAPP: '',
-    LOCATION: 'Kenya'
-  }
+
+  // Name shown in the copyright line at the bottom of every page
+  CONTACT: { NAME: 'Halima Said' }
 };

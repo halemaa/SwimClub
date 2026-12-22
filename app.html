@@ -247,7 +247,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
       <p class="hint">You can use {contact} {swimmer} {amount} {date} {slot} {club} {pay}</p>
     </details>
   </div>
-  <div style="margin-top:12px"><label>Your sign-up page link — share this with parents<input id="gOut" readonly></label><div class="acts"><button type="button" id="gCopy">Copy link</button></div><p class="hint">The sign-up page shows your time slots and payment details by itself. Changes you save here appear there straight away.</p></div>
+  <div style="margin-top:12px"><label>Your sign-up page link — share this with parents<input id="gOut" readonly></label><div class="acts"><button type="button" id="gCopy">Copy link</button></div><p class="hint">Your <b>club code</b> is <b id="gCodeTxt"></b>. Members can type it on the website under <b>Member sign in</b>.</p><p class="hint">The sign-up page shows your time slots and payment details by itself. Changes you save here appear there straight away.</p></div>
   <div class="acts"><button type="button" data-close>Cancel</button><button class="pri" type="submit">Save</button></div>
 </form></div>
 <div class="ov" id="iOv"><div class="dlg">
@@ -481,7 +481,7 @@ const pageTextOld=()=>{const ss=slots().map(s=>{const n=clients.filter(c=>c.slot
  return `SIGN-UP PAGE DETAILS\nClub: ${S.club}\nCoach WhatsApp: ${S.phone||'not set'}\nPayment details: ${S.pay||'not set'}\nTime slots:\n${ss||'none yet'}`};
 $('#gCopy').addEventListener('click',()=>{$('#gOut').select();navigator.clipboard?.writeText($('#gOut').value).then(()=>toast('Link copied'),()=>toast('Select the text and copy it'))});
 $('#copyPay').addEventListener('click',()=>navigator.clipboard?.writeText(S.pay||'').then(()=>toast('Payment details copied'),()=>toast('Could not copy')));
-$('#setBtn').addEventListener('click',()=>{setMenu(false);$('#gOut').value=pageText();$('#gPhone').value=S.phone||'';$('#gClub').value=S.club;$('#gCur').value=S.currency;$('#gPay').value=S.pay;$('#gTpl').value=S.tpl;$('#gLateTpl').value=S.lateTpl;open(gOv)});
+$('#setBtn').addEventListener('click',()=>{setMenu(false);$('#gOut').value=pageText();$('#gCodeTxt').textContent=club?.slug||'';$('#gPhone').value=S.phone||'';$('#gClub').value=S.club;$('#gCur').value=S.currency;$('#gPay').value=S.pay;$('#gTpl').value=S.tpl;$('#gLateTpl').value=S.lateTpl;open(gOv)});
 $('#gForm').addEventListener('submit',async e=>{e.preventDefault();if(need())return;
  try{await saveSettings({phone:$('#gPhone').value.trim(),club:$('#gClub').value.trim()||DEF.club,currency:$('#gCur').value.trim()||'KES',pay:$('#gPay').value.trim(),tpl:$('#gTpl').value.trim()||DEF.tpl,lateTpl:$('#gLateTpl').value.trim()||DEF.lateTpl});gOv.classList.remove('on');toast('Settings saved')}catch(err){toast('Could not save: '+(err?.message||err))}});
 

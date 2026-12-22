@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwimDesk — members</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061331);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--aqua:light-dark(#e6f1fb,#0c2350);--line:light-dark(#d3dcef,#1f3566);--red:light-dark(#c8102e,#ff5a64)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+header{background:radial-gradient(120% 90% at 70% 0%,#2f8fe0,#1460c4 40%,#0a3b93);color:#fff;position:relative}
+header .bar{display:flex;justify-content:space-between;align-items:center;min-height:62px;max-width:1120px;margin:0 auto;padding:0 18px}
+header a{color:#fff;font-weight:600;text-decoration:none}
+.logo{font:700 26px "Barlow Condensed",sans-serif}
+header h1{font-size:clamp(36px,8vw,54px);padding:20px 0 10px}
+header p{margin:0;padding-bottom:40px;font-size:19px;opacity:.95}
+.wv{display:block;width:100%;height:30px;margin-top:-1px}
+main{padding:24px 0 20px}
+.how{background:var(--aqua);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+label{display:block;font-size:15px;font-weight:600;color:var(--mute)}
+input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:6px}
+button{width:100%;min-height:56px;border:0;border-radius:14px;background:#d7232e;color:#fff;font:700 22px "Barlow Condensed",sans-serif;margin-top:14px;cursor:pointer}
+.err{color:var(--red);font-weight:600;min-height:24px;margin-top:8px}
+.card{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:26px}
+.card h2{font-size:26px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><a class="logo" href="./">SwimDesk</a><a href="app.html">Coach sign in</a></div>
+  <div class="wrap"><h1>Member sign in</h1><p>For swimmers and parents of a SwimDesk club.</p></div>
+  <svg class="wv" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V14C1100 30 1000 0 900 14S700 30 600 14 400 0 300 14 100 30 0 14Z" fill="#0a3b93"/></svg>
+</header>
+<main class="wrap">
+  <form id="f">
+    <p class="how"><b>What to do:</b> type the club code your coach gave you, or paste the whole link, then tap <b>Go to my club</b>.</p>
+    <label for="code">Club code or link</label>
+    <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. coach-ali-swim-club-ab12" required>
+    <div class="err" id="err" role="alert"></div>
+    <button type="submit">Go to my club</button>
+  </form>
+  <div class="card">
+    <h2>Already a member?</h2>
+    <p style="margin:0">Your coach looks after your registration, sessions and payments. For any change, or a copy of a receipt, message your coach on WhatsApp.</p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="footer.js"></script>
+<script>
+{
+ const f=document.getElementById('f'),inp=document.getElementById('code'),err=document.getElementById('err');
+ f.addEventListener('submit',e=>{e.preventDefault();let v=inp.value.trim();
+  const m=v.match(/[?&]c=([^&#\s]+)/);if(m)v=decodeURIComponent(m[1]);
+  v=v.toLowerCase().replace(/\s+/g,'-');
+  if(!/^[a-z0-9-]{3,40}$/.test(v)){err.textContent='That code doesn\'t look right. Please check it with your coach.';return}
+  location.href='join.html?c='+encodeURIComponent(v)});
+}
+</script>
+</body>
+</html>
