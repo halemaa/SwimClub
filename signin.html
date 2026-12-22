@@ -13,7 +13,19 @@ h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}
 :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
 [hidden]{display:none!important}
-header{background:radial-gradient(120% 90% at 70% 0%,#2f8fe0,#1460c4 40%,#0a3b93);color:#fff}
+header{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(120% 90% at 70% 0%,#2f8fe0,#1460c4 40%,#0a3b93);color:#fff;min-height:clamp(300px,46vh,420px);display:flex;flex-direction:column}
+#water{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+header .bar,header .wrap{position:relative;z-index:2;width:100%;box-sizing:border-box}
+header .wrap{margin-top:auto;padding-bottom:70px;text-shadow:0 2px 18px rgba(0,25,80,.55)}
+.bub{position:absolute;bottom:-30px;z-index:-1;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.75),rgba(255,255,255,.08) 45%,transparent 62%);animation:rise linear infinite;pointer-events:none}
+@keyframes rise{0%{transform:translate(0,0)}50%{transform:translate(14px,-25vh)}100%{transform:translate(-8px,-55vh);opacity:0}}
+.surf{position:absolute;left:0;right:0;bottom:-1px;height:64px;z-index:1;pointer-events:none}
+.surf svg{position:absolute;bottom:0;width:200%;height:100%}
+.surf .s1{fill:rgba(255,255,255,.22);animation:sway 11s linear infinite}
+.surf .s2{fill:rgba(255,255,255,.4);animation:sway 7s linear infinite reverse;height:75%}
+.surf .s3{fill:var(--bg);animation:sway 15s linear infinite;height:48%}
+@keyframes sway{to{transform:translateX(-50%)}}
+.hint-tap{position:absolute;right:16px;bottom:74px;z-index:2;font-size:13px;opacity:.75;pointer-events:none}
 header .bar{display:flex;justify-content:space-between;align-items:center;min-height:62px;max-width:1120px;margin:0 auto;padding:0 18px}
 header a{color:#fff;font-weight:600;text-decoration:none}
 .logo{font:700 26px "Barlow Condensed",sans-serif}
@@ -43,10 +55,16 @@ input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;bo
 </style>
 </head>
 <body>
-<header>
+<header id="pool">
+  <canvas id="water" aria-hidden="true"></canvas><div id="bubbles" aria-hidden="true"></div>
   <div class="bar"><a class="logo" href="./">SwimDesk</a><a href="./">Home</a></div>
   <div class="wrap"><h1 id="title">Sign in</h1><p id="lead">First, tell us who you are.</p></div>
-  <svg class="wv" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V14C1100 30 1000 0 900 14S700 30 600 14 400 0 300 14 100 30 0 14Z" fill="#0a3b93"/></svg>
+  <span class="hint-tap" aria-hidden="true">Tap the water</span>
+  <div class="surf" aria-hidden="true">
+    <svg class="s1" viewBox="0 0 2400 64" preserveAspectRatio="none"><path d="M0 28 C200 6 400 50 600 28 S1000 6 1200 28 1600 50 1800 28 2200 6 2400 28 V64 H0Z"/></svg>
+    <svg class="s2" viewBox="0 0 2400 64" preserveAspectRatio="none"><path d="M0 34 C150 16 300 52 450 34 S750 16 900 34 1050 52 1200 34 1350 16 1500 34 1800 52 1950 34 2250 16 2400 34 V64 H0Z"/></svg>
+    <svg class="s3" viewBox="0 0 2400 64" preserveAspectRatio="none"><path d="M0 26 C200 8 400 44 600 26 S1000 8 1200 26 1600 44 1800 26 2200 8 2400 26 V64 H0Z"/></svg>
+  </div>
 </header>
 <main class="wrap">
   <div class="invite" id="inviteBox" hidden><b>You've been invited by your coach.</b> Create your member account (or sign in) to see your swimmer's sessions, fees and receipts.</div>
@@ -94,6 +112,7 @@ input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;bo
 <script src="config.js?v=3"></script>
 <script src="footer.js?v=5"></script>
 <script src="pwtoggle.js?v=3"></script>
+<script src="water.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
