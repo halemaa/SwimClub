@@ -66,6 +66,8 @@ nav{position:sticky;top:0;z-index:15;background:#0a2a78;border-bottom:3px solid 
 .paycard pre{white-space:pre-wrap;font:600 18px/1.4 Barlow,sans-serif;margin:0}
 .paycard button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 #note{padding:10px 16px;background:var(--aqua);display:none}
+#lic{padding:10px 16px;font-weight:600;background:var(--aqua);color:var(--ink)}#lic.due{background:#d7232e;color:#fff}
+#kOv{z-index:40}#kOv pre{white-space:pre-wrap;font:600 18px/1.45 Barlow,sans-serif;background:var(--aqua);border-radius:12px;padding:12px;margin:8px 0}
 </style>
 <nav><div class="wrap nbar"><button id="menuBtn" class="pri" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span class="hb"></span></button><b id="curTab">Today</b><button id="inboxBtn" aria-label="Inbox: new sign-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span id="badge" hidden>0</span></button></div>
 <div id="menu" hidden><div class="wrap">
@@ -86,6 +88,7 @@ nav{position:sticky;top:0;z-index:15;background:#0a2a78;border-bottom:3px solid 
 </div></header>
 
 <div id="note"></div>
+<div id="lic" hidden></div>
 
 <style>
 main{padding:20px 0 60px}
@@ -272,6 +275,14 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
   <p class="meta" id="lMsg" role="alert"></p>
   <div class="acts"><button class="pri" type="submit">Sign in</button></div>
 </form></div>
+<div class="ov" id="kOv"><div class="dlg">
+  <h2>Subscription due</h2>
+  <p>The free trial has ended and this month's subscription hasn't been received yet. Your swimmers and payments are safe — they come back as soon as the subscription is paid.</p>
+  <p class="meta">Amount</p><pre id="kFee"></pre>
+  <p class="meta">How to pay</p><pre id="kPay"></pre>
+  <p class="meta">After paying, wait for confirmation from Halima, then tap <b>Check again</b>.</p>
+  <div class="acts"><button type="button" id="kData">Download my data</button><button type="button" id="kOut">Sign out</button><button class="pri" type="button" id="kCheck">Check again</button></div>
+</div></div>
 <div id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -314,8 +325,8 @@ const toast=(m,html)=>{const t=$('#toast');if(html)t.innerHTML=m;else t.textCont
 const note=m=>{const n=$('#note');n.textContent=m;n.style.display=m?'block':'none'};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const open=o=>{o.classList.add('on');o.querySelector('input:not([type=hidden])')?.focus()};
-document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(o.id!=='lOv'&&(e.target===o||e.target.closest('[data-close]')))o.classList.remove('on')})});
-addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('menu').hidden||document.getElementById('menuBtn').click();if(e.key==='Escape')document.querySelectorAll('.ov.on:not(#lOv)').forEach(o=>o.classList.remove('on'))});
+document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(o.id!=='lOv'&&o.id!=='kOv'&&(e.target===o||e.target.closest('[data-close]')))o.classList.remove('on')})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('menu').hidden||document.getElementById('menuBtn').click();if(e.key==='Escape')document.querySelectorAll('.ov.on:not(#lOv):not(#kOv)').forEach(o=>o.classList.remove('on'))});
 
 const menu=$('#menu'),mb=$('#menuBtn');
 const setMenu=o=>{menu.hidden=!o;mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu')};
@@ -501,7 +512,7 @@ else{
  let busy=false;
  async function load(){if(busy)return;busy=true;try{
   const [st,cl,pa]=await Promise.all([q(sb.from('settings').select('data').eq('id','club').maybeSingle()),q(sb.from('clients').select('id,data')),q(sb.from('payments').select('id,data'))]);
-  if(st?.data)S={...DEF,...st.data};clients=cl.map(r=>({...r.data,id:r.id}));payments=pa.map(r=>({...r.data,id:r.id}));note('');renderAll();
+  if(st?.data)S={...DEF,...st.data};clients=cl.map(r=>({...r.data,id:r.id}));payments=pa.map(r=>({...r.data,id:r.id}));note('');renderAll();checkLicense();
   const need=[...new Set(clients.map(c=>c.photo).filter(p=>p&&!photoUrls[p]))];
   if(need.length){const u=await q(sb.storage.from('photos').createSignedUrls(need,60*60*24));u.forEach(x=>{if(x.signedUrl)photoUrls[x.path]=x.signedUrl});renderAll()}
  }catch(err){note('Could not load club data: '+(err?.message||err))}finally{busy=false}}
@@ -511,6 +522,28 @@ else{
   delete:async()=>{await q(sb.from(col).delete().eq('id',id));await load()}}}};
  assets={upload:async blob=>{const id='coach/'+crypto.randomUUID()+'.jpg';await q(sb.storage.from('photos').upload(id,blob,{contentType:'image/jpeg'}));return{id}},
   delete:async id=>q(sb.storage.from('photos').remove([id]))};
+ /* subscription licence (checked against the developer's licence server) */
+ const L=CFG.LICENSE||{};let lic=null,licAt=0;
+ const lsb=L.ID&&L.URL&&L.KEY&&!/YOUR-/.test(L.URL+L.KEY)?window.supabase.createClient(L.URL,L.KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'swim-lic'}}):null;
+ const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+ $('#kData').addEventListener('click',()=>{const a=document.createElement('a');
+  const body='SWIMMERS\n'+csv([['Name','Parent/contact','WhatsApp','Date of birth','Time slot','Fee','Next due','Status'],...clients.map(c=>[c.name,c.contact,c.phone,c.dob,slotName(c.slot),c.fee,c.nextDue,stLabel[stOf(c)]])])+'\n\nPAYMENTS\n'+csv([['Date','Swimmer','Slot','Amount','Method','Ref'],...payments.map(p=>[p.date,p.name,p.slotName,p.amount,p.method,p.ref])]);
+  a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='swim-club-data-'+today()+'.csv';document.body.append(a);a.click();a.remove()});
+ $('#kOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+ $('#kCheck').addEventListener('click',()=>{licAt=0;checkLicense(true)});
+ async function checkLicense(force){if(!lsb){const b=$('#lic');b.hidden=!L.ID;b.className='due';b.textContent='This copy is not licensed. Please contact Halima Said.';return}
+  if(!force&&Date.now()-licAt<6*36e5&&lic!==null)return showLicense();
+  try{const r=await lsb.rpc('get_license',{p_id:L.ID});if(r.error)return;lic=r.data?.[0]||false;licAt=Date.now();showLicense(force)}catch(e){/* licence server unreachable: keep working */}}
+ function showLicense(force){const b=$('#lic'),k=$('#kOv'),t=today();
+  if(lic===false){b.hidden=false;b.className='due';b.textContent='Licence not activated yet. Please contact Halima Said.';k.classList.remove('on');return}
+  const until=[lic.trial_ends,lic.paid_until].filter(Boolean).sort().pop(),left=days(t,until),trial=!lic.paid_until||lic.paid_until<lic.trial_ends;
+  $('#kFee').textContent=lic.fee||'As agreed with Halima Said';$('#kPay').textContent=lic.pay_to||'Contact Halima Said';
+  if(left>=0){k.classList.remove('on');b.className='';b.hidden=left>14;
+   b.textContent=trial?`Free trial: ${left} day${left==1?'':'s'} left (ends ${fd(until)}). After that the subscription is ${lic.fee||'as agreed'}.`:`Subscription paid until ${fd(until)}. Next payment: ${lic.fee||'as agreed'} — ${lic.pay_to||''}`;
+   if(force)toast('Subscription active — thank you!');return}
+  const over=-left,grace=7;
+  if(over<=grace){k.classList.remove('on');b.hidden=false;b.className='due';b.textContent=`Subscription due: ${lic.fee||''} to ${lic.pay_to||'Halima Said'}. The app locks in ${grace-over+1} day${grace-over+1==1?'':'s'} if unpaid.`;return}
+  b.hidden=true;k.classList.add('on')}
  const lOv=$('#lOv');
  $('#lForm').addEventListener('submit',async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';
   const {error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});

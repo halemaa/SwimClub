@@ -2,7 +2,7 @@
 
 A free, mobile-first web app for small swimming clubs. Parents register online, and the coach manages swimmers, time slots and fees from his phone, with one-tap WhatsApp payment reminders sent two days before each fee is due.
 
-Built by **Halima Said**. Free for any club to use as its own copy.
+Built by **Halima Said**. © 2026 Halima Said, all rights reserved. Available to clubs as a subscription: a 3-month free trial, then a monthly fee.
 
 ## Features
 
@@ -13,6 +13,7 @@ Built by **Halima Said**. Free for any club to use as its own copy.
 - **Payments:** record M-Pesa, cash or bank payments, send a WhatsApp receipt, and see monthly totals by slot. Due dates move forward automatically (weekly, monthly or per term).
 - **Reminders:** a daily list of fees due in 2 days and overdue fees, each one tap to send on WhatsApp.
 - Plain-language instructions on every screen, for users with no tech background.
+- **Subscription licensing:** a free trial, then a monthly fee. The app checks each club's licence with the developer's licence server. It warns 14 days before the end and gives 7 days' grace, then the coach desk locks. Data export is always available. If the licence server can't be reached, the app keeps working.
 
 ## How it's built
 
@@ -23,22 +24,26 @@ Built by **Halima Said**. Free for any club to use as its own copy.
   - The public page can read the club's slots and payment details, plus anonymous place counts through a `security definer` function.
   - It can never read, change or delete swimmer records.
   - Only the signed-in coach can see or manage data. Public sign-ups are disabled in Supabase Auth.
-- **WhatsApp:** `wa.me` click-to-chat links with pre-filled messages. There's no paid WhatsApp Business API, so the whole app runs at zero cost.
+- **WhatsApp:** `wa.me` click-to-chat links with pre-filled messages. There's no paid WhatsApp Business API, so it runs on free hosting and free database plans.
 
-## Run your own copy
+## Getting it for your club
 
-Each club runs its **own** copy with its **own** Supabase project, so its data and login belong only to that club.
+This is commercial software. The code is shown here for viewing only. To use it, a club needs a licence from Halima Said, which includes:
 
-1. Click **Use this template → Create a new repository** (or download the files).
-2. Follow [SETUP-GUIDE.md](SETUP-GUIDE.md) (about 20 minutes, all free).
+- **3 months free**, then a monthly subscription.
+- The club's **own** database and login, so its data belongs only to the club.
+- Setup guide and support.
+
+Contact: https://github.com/halemaa
 
 | File | Purpose |
 |---|---|
 | `index.html` | Public sign-up page |
-| `coach.html` | Coach desk (login required) |
-| `config.js` | Your Supabase URL, publishable key and country code |
-| `setup.sql` | Creates tables, security policies and photo storage |
+| `coach.html` | Coach desk (login required, subscription check) |
+| `config.js` | Club's Supabase details, country code and licence ID |
+| `setup.sql` | Club database: tables, security policies, photo storage |
+| `licensing/` | Developer's licence server and how to manage subscriptions |
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Proprietary, all rights reserved. See [LICENSE](LICENSE).

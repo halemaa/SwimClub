@@ -1,6 +1,6 @@
 # Swim club app — setup guide
 
-Everything here is free. It takes about 20 minutes, once.
+Hosting and the database are free. It takes about 20 minutes, once.
 Do it with the coach, using **the coach's own email** for every account, so the app, the data and the login belong to him alone.
 
 What's in this folder:
@@ -22,7 +22,7 @@ What's in this folder:
 4. Left menu: **Authentication → Users → Add user → Create new user**. Type the coach's email and a password for the app, tick **Auto confirm user**, and tap **Create user**. This is the login for the coach desk.
 5. **Important:** go to **Authentication → Sign In / Providers** and turn **off** "Allow new users to sign up". This stops strangers from making their own login.
 6. Go to **Project Settings → API Keys** (or **Data API**). Copy the **Project URL** and the **Publishable key** (older projects call it the *anon public* key).
-7. Open `config.js` in any text editor (Notepad on Windows, TextEdit on Mac) and replace the two example values with what you copied. Keep the quote marks. Save the file.
+7. Open `config.js` in any text editor (Notepad on Windows, TextEdit on Mac) and replace the two example values at the top with what you copied. Keep the quote marks. Don't change the `LICENSE` part. Save the file.
    Never use the *secret* or *service_role* key — it must not go in a web page.
 
 ## Part B — Put it online (pick ONE option, both free)
@@ -60,7 +60,9 @@ Tip: on the coach's phone, open the coach desk, then use the browser menu **Add 
 
 ## Good to know
 
-- **Free limits:** 500 MB of data and 1 GB of photos — enough for thousands of swimmers.
+- **Subscription:** the first 3 months are free. Near the end, the coach desk shows a banner with the monthly fee and how to pay. If payment is more than 7 days late, the coach desk locks until it's paid. Swimmers and payments are kept safe, **Download my data** always works, and the parents' sign-up page never stops.
+
+- **Free hosting limits:** 500 MB of data and 1 GB of photos — enough for thousands of swimmers.
 - **Keep it awake:** Supabase pauses free projects that get no use for 7 days. Using the coach desk once a week is enough. If it does pause, Supabase emails the coach first, and he can tap **Restore** on the project.
 - **WhatsApp reminders** are one tap each: the app writes the message and opens WhatsApp, and the coach presses send. Fully automatic sending needs the paid WhatsApp Business API.
 - **Changing the app later:** edit the files, then on Netlify open the site, go to **Deploys**, and drag the folder in again. The coach's data is safe in Supabase and isn't touched.
