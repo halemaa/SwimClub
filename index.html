@@ -197,13 +197,13 @@ section.s{padding:56px 0}section.s h2{font-size:clamp(34px,5vw,50px);margin-bott
   <p class="lead">Try everything free. Pay only if it helps your club.</p>
   <div class="price">
     <div><span>First 3 months</span><b>Free</b>Every feature, no card and no commitment.</div>
-    <div class="main"><span>After the trial</span><b id="fee">Monthly fee</b>Pay by M-Pesa. Cancel any time.<ul><li>Unlimited swimmers and sessions</li><li>Download your data whenever you like</li><li>Free member page for every family</li></ul></div>
+    <div class="main"><span>After the trial</span><b id="fee">Small monthly fee</b><span id="feeNote">The price and how to pay are shown in your coach desk after you sign in.</span> Pay by M-Pesa. Cancel any time.<ul><li>Unlimited swimmers and sessions</li><li>Download your data whenever you like</li><li>Free member page for every family</li></ul></div>
   </div>
   <p style="margin-top:26px"><a class="btn red" href="signin.html?role=coach&amp;new=1">Start my free trial</a></p>
 </div></section>
 
 <script src="config.js?v=3"></script>
-<script src="footer.js?v=3"></script>
+<script src="footer.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
@@ -218,11 +218,7 @@ section.s{padding:56px 0}section.s h2{font-size:clamp(34px,5vw,50px);margin-bott
  const pool=document.getElementById('pool');
  pool.addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;const r=pool.getBoundingClientRect();
   for(let i=0;i<3;i++){const d=document.createElement('span'),s=80+i*70;d.className='ripple';d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px;animation-delay:${i*.12}s`;pool.append(d);setTimeout(()=>d.remove(),1400)}});
- /* price from the database */
- const C=window.SWIM_CONFIG||{};
- if(window.supabase&&C.SUPABASE_URL&&!/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){
-  window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY,{auth:{persistSession:false}}).from('app_settings').select('fee').eq('id',1).maybeSingle()
-   .then(r=>{if(r.data?.fee)document.getElementById('fee').textContent=r.data.fee}).catch(()=>{})}
+ /* the price is shown only to signed-in coaches (inside the coach desk) */
 }
 </script>
 </body>
