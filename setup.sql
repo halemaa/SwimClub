@@ -1,48 +1,182 @@
--- Swim club: run this once in Supabase -> SQL Editor -> New query -> paste -> Run.
+-- SwimClub web app: run ONCE in your Supabase project (SQL Editor -> New query -> paste -> Run).
+-- One database for every club. Each club sees only its own data.
 
--- 1. Tables
-create table if not exists public.settings (id text primary key, data jsonb not null default '{}'::jsonb);
-create table if not exists public.clients  (id text primary key, data jsonb not null default '{}'::jsonb, created_at timestamptz default now());
-create table if not exists public.payments (id text primary key, data jsonb not null default '{}'::jsonb, created_at timestamptz default now());
+-- ---------- Subscription settings (shown on the website and in the app) ----------
+create table if not exists public.app_settings (
+  id int primary key default 1 check (id = 1),
+  fee text not null default 'KES 1,500 per month',
+  pay_to text not null default 'M-Pesa: send to 07xx xxx xxx (Halima Said)',
+  trial_months int not null default 3,
+  grace_days int not null default 7
+);
+insert into public.app_settings (id) values (1) on conflict do nothing;
+alter table public.app_settings enable row level security;
+create policy "everyone reads subscription settings" on public.app_settings for select to anon, authenticated using (true);
 
-insert into public.settings (id, data) values ('club', '{"club":"Swim club","currency":"KES","slots":[]}') on conflict (id) do nothing;
+-- ---------- Admins (you) ----------
+create table if not exists public.admins (user_id uuid primary key references auth.users on delete cascade);
+alter table public.admins enable row level security;
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
 
-alter table public.settings enable row level security;
-alter table public.clients  enable row level security;
+-- ---------- Clubs ----------
+create table if not exists public.clubs (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null check (slug ~ '^[a-z0-9-]{3,40}$'),
+  owner uuid not null unique default auth.uid() references auth.users on delete cascade,
+  data jsonb not null default '{}'::jsonb,           -- club name, WhatsApp, payment details, time slots, messages
+  trial_ends date not null default (current_date + interval '3 months')::date,
+  paid_until date,
+  created_at timestamptz default now()
+);
+alter table public.clubs enable row level security;
+
+-- Is this club allowed to work? (trial or paid period, plus grace days)
+create or replace function public.club_active(c uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select current_date <= greatest(cl.trial_ends, coalesce(cl.paid_until, cl.trial_ends)) + (select grace_days from public.app_settings where id = 1)
+  from public.clubs cl where cl.id = c;
+$$;
+create or replace function public.club_exists(c text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.clubs where id::text = c);
+$$;
+create or replace function public.owns_club(c uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.clubs where id = c and owner = auth.uid());
+$$;
+
+-- Trial starts the day the club is created (uses the trial length from app_settings).
+create or replace function public.set_trial() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.owner := auth.uid();
+  new.trial_ends := (current_date + make_interval(months => (select trial_months from public.app_settings where id = 1)))::date;
+  new.paid_until := null;
+  return new;
+end $$;
+drop trigger if exists clubs_set_trial on public.clubs;
+create trigger clubs_set_trial before insert on public.clubs for each row execute function public.set_trial();
+
+create policy "owner reads own club" on public.clubs for select to authenticated using (owner = auth.uid() or public.is_admin());
+create policy "signed-in coach creates one club" on public.clubs for insert to authenticated with check (owner = auth.uid());
+create policy "owner edits own club" on public.clubs for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+-- Coaches may change only their club's details, never the subscription dates.
+revoke update on public.clubs from authenticated, anon;
+grant update (data, slug) on public.clubs to authenticated;
+
+-- Public club info for the sign-up page (no owner, no subscription dates).
+create or replace function public.get_club(p_slug text) returns table (id uuid, data jsonb)
+language sql stable security definer set search_path = public as $$
+  select id, data from public.clubs where slug = p_slug;
+$$;
+
+-- ---------- Swimmers and payments ----------
+create table if not exists public.clients (
+  id text primary key,
+  club_id uuid not null references public.clubs on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now()
+);
+create table if not exists public.payments (
+  id text primary key,
+  club_id uuid not null references public.clubs on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists clients_club on public.clients (club_id);
+create index if not exists payments_club on public.payments (club_id);
+alter table public.clients enable row level security;
 alter table public.payments enable row level security;
 
--- 2. Who can do what
--- The signed-in coach can do everything.
-create policy "coach settings" on public.settings for all to authenticated using (true) with check (true);
-create policy "coach clients"  on public.clients  for all to authenticated using (true) with check (true);
-create policy "coach payments" on public.payments for all to authenticated using (true) with check (true);
+-- Owners can always READ (and download) their data; they can CHANGE it only while the subscription is active.
+create policy "owner reads swimmers"  on public.clients  for select to authenticated using (public.owns_club(club_id));
+create policy "owner adds swimmers"   on public.clients  for insert to authenticated with check (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner edits swimmers"  on public.clients  for update to authenticated using (public.owns_club(club_id) and public.club_active(club_id)) with check (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner removes swimmers" on public.clients for delete to authenticated using (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner reads payments"  on public.payments for select to authenticated using (public.owns_club(club_id));
+create policy "owner adds payments"   on public.payments for insert to authenticated with check (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner edits payments"  on public.payments for update to authenticated using (public.owns_club(club_id) and public.club_active(club_id)) with check (public.owns_club(club_id) and public.club_active(club_id));
+create policy "owner removes payments" on public.payments for delete to authenticated using (public.owns_club(club_id) and public.club_active(club_id));
 
--- The public sign-up page can read the club name, time slots and payment details...
-create policy "public reads club info" on public.settings for select to anon using (id = 'club');
-
--- ...and can add a NEW sign-up only (it can never read, change or delete swimmers).
+-- Parents' sign-up page: may only ADD a pending sign-up to an existing club. Never read anything.
 create policy "public adds sign-ups" on public.clients for insert to anon
-  with check (data->>'status' = 'pending');
+  with check (data->>'status' = 'pending' and public.club_exists(club_id::text));
 
--- Places taken per time slot (numbers only, no names) for the sign-up page.
-create or replace function public.slot_counts()
-returns table (slot_id text, taken bigint)
-language sql security definer set search_path = public as $$
+create or replace function public.slot_counts(p_club uuid) returns table (slot_id text, taken bigint)
+language sql stable security definer set search_path = public as $$
   select data->>'slot', count(*) from public.clients
-  where coalesce(data->>'status','') <> 'pending'
-    and coalesce((data->>'active')::boolean, true)
-    and coalesce(data->>'slot','') <> ''
+  where club_id = p_club and coalesce(data->>'status','') <> 'pending'
+    and coalesce((data->>'active')::boolean, true) and coalesce(data->>'slot','') <> ''
   group by 1;
 $$;
-revoke all on function public.slot_counts() from public;
-grant execute on function public.slot_counts() to anon, authenticated;
 
--- 3. Photo storage (private: only the coach can view photos)
+-- ---------- Subscription payments (coach reports M-Pesa code, you confirm) ----------
+create table if not exists public.sub_payments (
+  id uuid primary key default gen_random_uuid(),
+  club_id uuid not null references public.clubs on delete cascade,
+  code text not null check (length(code) between 4 and 40),
+  amount text,
+  status text not null default 'pending' check (status in ('pending','confirmed','rejected')),
+  created_at timestamptz default now()
+);
+alter table public.sub_payments enable row level security;
+create policy "owner reports payment" on public.sub_payments for insert to authenticated with check (public.owns_club(club_id) and status = 'pending');
+create policy "owner and admin read payments" on public.sub_payments for select to authenticated using (public.owns_club(club_id) or public.is_admin());
+
+-- Admin actions (only work for users in public.admins)
+create or replace function public.admin_clubs() returns table (id uuid, slug text, name text, phone text, owner_email text, trial_ends date, paid_until date, created_at timestamptz, swimmers bigint)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.slug, c.data->>'club', c.data->>'phone', u.email::text, c.trial_ends, c.paid_until, c.created_at,
+         (select count(*) from public.clients x where x.club_id = c.id)
+  from public.clubs c join auth.users u on u.id = c.owner
+  where public.is_admin() order by c.created_at desc;
+$$;
+create or replace function public.admin_confirm(p_payment uuid, p_months int default 1) returns date
+language plpgsql security definer set search_path = public as $$
+declare c uuid; newdate date;
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.sub_payments set status = 'confirmed' where id = p_payment and status = 'pending' returning club_id into c;
+  if c is null then raise exception 'payment not found or already handled'; end if;
+  update public.clubs set paid_until = (greatest(current_date, trial_ends, coalesce(paid_until, current_date)) + make_interval(months => p_months))::date
+    where id = c returning paid_until into newdate;
+  return newdate;
+end $$;
+create or replace function public.admin_reject(p_payment uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.sub_payments set status = 'rejected' where id = p_payment and status = 'pending';
+end $$;
+create or replace function public.admin_set_paid(p_club uuid, p_until date) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.clubs set paid_until = p_until where id = p_club;
+end $$;
+
+create or replace function public.admin_update_settings(p_fee text, p_pay_to text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.app_settings set fee = p_fee, pay_to = p_pay_to where id = 1;
+end $$;
+
+-- Lock down function access
+revoke all on function public.admin_clubs(), public.admin_confirm(uuid,int), public.admin_reject(uuid), public.admin_set_paid(uuid,date), public.admin_update_settings(text,text) from public, anon;
+grant execute on function public.admin_clubs(), public.admin_confirm(uuid,int), public.admin_reject(uuid), public.admin_set_paid(uuid,date), public.admin_update_settings(text,text) to authenticated;
+revoke all on function public.get_club(text), public.slot_counts(uuid) from public;
+grant execute on function public.get_club(text), public.slot_counts(uuid) to anon, authenticated;
+grant execute on function public.is_admin(), public.club_active(uuid), public.owns_club(uuid), public.club_exists(text) to anon, authenticated;
+
+-- ---------- Photos (private) ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('photos', 'photos', false, 2097152, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
-
+-- Path: <club id>/signups/<file> (from parents) or <club id>/coach/<file> (from the coach)
 create policy "public uploads sign-up photo" on storage.objects for insert to anon
-  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = 'signups');
-create policy "coach manages photos" on storage.objects for all to authenticated
-  using (bucket_id = 'photos') with check (bucket_id = 'photos');
+  with check (bucket_id = 'photos' and (storage.foldername(name))[2] = 'signups'
+              and public.club_exists((storage.foldername(name))[1]));
+create policy "owner manages own photos" on storage.objects for all to authenticated
+  using (bucket_id = 'photos' and exists (select 1 from public.clubs where id::text = (storage.foldername(name))[1] and owner = auth.uid()))
+  with check (bucket_id = 'photos' and exists (select 1 from public.clubs where id::text = (storage.foldername(name))[1] and owner = auth.uid()));
+
+-- ---------- LAST STEP: make yourself the admin ----------
+-- 1. Create your own account on the website (app.html -> Create a new account), OR in Authentication -> Users -> Add user.
+-- 2. Then run this line with YOUR email:
+-- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SwimClub — admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061331);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--blue:light-dark(#1446b8,#5b8cff);--aqua:light-dark(#e6edfb,#0e2453);--line:light-dark(#d3dcef,#1f3566);--red:light-dark(#c8102e,#ff5a64);--ok:light-dark(#0f7a4a,#4cd391)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}.pri{background:#1446b8;border-color:#1446b8;color:#fff}.no{color:var(--red)}
+:focus-visible{outline:3px solid #d7232e;outline-offset:2px}
+header{background:#0a2a78;color:#fff;border-bottom:4px solid #d7232e}header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px}
+header h1{font-size:28px}header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+section{margin:26px 0}h2{font-size:28px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stats div{background:var(--aqua);border-radius:14px;padding:12px}.stats b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--blue)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.meta{color:var(--mute);font-size:14px}
+.chip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.due{background:var(--red);color:#fff;border-color:var(--red)}.chip.trial{color:var(--blue);border-color:var(--blue)}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+.login{max-width:420px;margin:40px auto;display:grid;gap:10px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0a2a78;color:#fff;padding:12px 16px;border-radius:12px;display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>SwimClub admin</h1><button id="out" hidden>Sign out</button></div></header>
+<main class="wrap">
+  <form class="login" id="login" hidden>
+    <h2>Admin sign in</h2>
+    <input id="em" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="pri">Sign in</button><p class="meta" id="msg" role="alert"></p>
+  </form>
+  <div id="main" hidden>
+    <section><div class="stats"><div><b id="nClubs">0</b>clubs</div><div><b id="nTrial">0</b>on free trial</div><div><b id="nPaid">0</b>paid up</div><div><b id="nDue">0</b>due or locked</div></div></section>
+    <section><h2>Payments to confirm</h2><p class="meta">Check each M-Pesa code against your M-Pesa messages before confirming. Confirming adds one month.</p><div id="pending"></div></section>
+    <section><h2>Clubs</h2><div id="clubs"></div></section>
+    <section><h2>Price and payment details</h2><p class="meta">Shown on the website and in every coach's app.</p>
+      <form id="setf" style="display:grid;gap:8px;max-width:600px"><label>Monthly fee<input id="fee" required style="width:100%"></label><label>How coaches pay you<input id="payto" required style="width:100%"></label><div><button class="pri">Save</button></div></form></section>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>s?parse(String(s).slice(0,10)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)};
+const C=window.SWIM_CONFIG||{};
+const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+let clubs=[],grace=7;
+async function load(){
+ const adm=await sb.rpc('is_admin');if(!adm.data){$('#main').hidden=true;$('#login').hidden=false;$('#msg').textContent='This account is not an admin.';return}
+ $('#login').hidden=true;$('#main').hidden=false;$('#out').hidden=false;
+ const [cl,pp,st]=await Promise.all([sb.rpc('admin_clubs'),sb.from('sub_payments').select('id,club_id,code,amount,created_at').eq('status','pending').order('created_at'),sb.from('app_settings').select('*').eq('id',1).maybeSingle()]);
+ clubs=cl.data||[];grace=st.data?.grace_days??7;
+ if(document.activeElement?.closest('#setf')==null&&st.data){$('#fee').value=st.data.fee;$('#payto').value=st.data.pay_to}
+ const t=today(),stat=c=>{const until=[c.trial_ends,c.paid_until].filter(Boolean).sort().pop(),left=days(t,until);
+  return left>=0?(c.paid_until&&c.paid_until>c.trial_ends?['ok','Paid until '+fd(until)]:['trial','Trial until '+fd(until)]):(left>=-grace?['due','Due since '+fd(until)]:['due','Locked since '+fd(until)])};
+ const S=clubs.map(stat);
+ $('#nClubs').textContent=clubs.length;$('#nTrial').textContent=S.filter(x=>x[0]==='trial').length;$('#nPaid').textContent=S.filter(x=>x[0]==='ok').length;$('#nDue').textContent=S.filter(x=>x[0]==='due').length;
+ const name=id=>clubs.find(c=>c.id===id)?.name||'Unknown club';
+ $('#pending').innerHTML=(pp.data||[]).length?pp.data.map(p=>`<div class="card"><div class="row"><b>${esc(p.code)}</b><span class="meta">${esc(fd(p.created_at))}</span></div><div>${esc(name(p.club_id))} · ${esc(p.amount||'')}</div><div class="row" style="justify-content:flex-start"><button class="pri" data-ok="${esc(p.id)}">Confirm — add 1 month</button><button class="no" data-no="${esc(p.id)}">Not received</button></div></div>`).join(''):'<div class="empty">No payments waiting.</div>';
+ $('#clubs').innerHTML=clubs.length?clubs.map((c,i)=>`<div class="card"><div class="row"><b>${esc(c.name||c.slug)}</b><span class="chip ${S[i][0]}">${esc(S[i][1])}</span></div>
+  <div class="meta">${esc(c.owner_email)} · ${esc(c.phone||'no phone')} · ${Number(c.swimmers)} swimmers · joined ${esc(fd(c.created_at))}</div>
+  <div class="row" style="justify-content:flex-start"><label class="meta">Paid until <input type="date" id="pu_${esc(c.id)}" value="${esc(c.paid_until||'')}"></label><button data-set="${esc(c.id)}">Save date</button></div></div>`).join(''):'<div class="empty">No clubs yet.</div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ok],[data-no],[data-set]');if(!b)return;
+ if(b.dataset.ok){const r=await sb.rpc('admin_confirm',{p_payment:b.dataset.ok,p_months:1});toast(r.error?'Error: '+r.error.message:'Confirmed — paid until '+fd(r.data))}
+ if(b.dataset.no){if(b.textContent!=='Tap again'){b.textContent='Tap again';return}const r=await sb.rpc('admin_reject',{p_payment:b.dataset.no});toast(r.error?'Error: '+r.error.message:'Marked as not received')}
+ if(b.dataset.set){const v=$('#pu_'+b.dataset.set).value||null;const r=await sb.rpc('admin_set_paid',{p_club:b.dataset.set,p_until:v});toast(r.error?'Error: '+r.error.message:'Saved')}
+ load()});
+$('#setf').addEventListener('submit',async e=>{e.preventDefault();const r=await sb.rpc('admin_update_settings',{p_fee:$('#fee').value.trim(),p_pay_to:$('#payto').value.trim()});toast(r.error?'Error: '+r.error.message:'Saved');load()});
+$('#login').addEventListener('submit',async e=>{e.preventDefault();$('#msg').textContent='Signing in…';const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});$('#pw').value='';if(error){$('#msg').textContent='Wrong email or password.';return}$('#msg').textContent='';load()});
+$('#out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+sb.auth.getSession().then(({data})=>{if(data.session)load();else $('#login').hidden=false});
+setInterval(()=>{if(!document.hidden&&!$('#main').hidden)load()},60000);
+}
+</script>
+</body>
+</html>

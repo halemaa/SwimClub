@@ -3,159 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Swim club sign-up</title>
+<title>SwimClub — run your swim club from your phone</title>
+<meta name="description" content="Sign-ups, time slots, payments and WhatsApp fee reminders for swimming coaches. 3 months free.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061331);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--blue:light-dark(#1446b8,#5b8cff);--aqua:light-dark(#e6edfb,#0e2453);--line:light-dark(#d3dcef,#1f3566);--card:light-dark(#ffffff,#0a1b40);--red:light-dark(#c8102e,#ff5a64);--ok:light-dark(#0f7a4a,#4cd391)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061331);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--blue:light-dark(#1446b8,#5b8cff);--aqua:light-dark(#e6edfb,#0e2453);--line:light-dark(#d3dcef,#1f3566)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
-input,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
-label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:18px}
+.red{background:#d7232e;color:#fff}.ghost{border:2px solid #fff;color:#fff}
+:focus-visible{outline:3px solid #d7232e;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:#1446b8;color:#fff;position:relative;overflow:hidden;border-top:10px solid #0a2a78}
-header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 62px,rgba(255,255,255,.08) 62px 66px)}
-header::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(90deg,#d7232e 0 22px,#fff 22px 30px,#0a2a78 30px 52px,#fff 52px 60px)}
-header .wrap{position:relative;padding:34px 16px 46px}
-header h1{font-size:clamp(36px,8vw,52px)}
-header p{margin:8px 0 0;font-size:18px;opacity:.9}
+.top{background:#0a2a78;color:#fff}.top .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px;gap:10px}
+.top b{font:700 26px "Barlow Condensed",sans-serif}.top a{font-weight:600;text-decoration:none}
+.hero{background:#1446b8;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 70px,rgba(255,255,255,.08) 70px 74px)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:16px;background:repeating-linear-gradient(90deg,#d7232e 0 24px,#fff 24px 32px,#0a2a78 32px 56px,#fff 56px 64px)}
+.hero .wrap{position:relative;padding:56px 16px 76px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,64px)}.hero p{font-size:20px;opacity:.92;margin:16px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.phone{background:#fff;color:#0b1633;border-radius:24px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);display:grid;gap:10px;max-width:340px;justify-self:center;width:100%}
+.phone .bar{background:#0a2a78;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700}
+.phone .c{border:1px solid #d3dcef;border-radius:12px;padding:10px 12px;display:grid;gap:4px;font-size:15px}
+.phone .c b{font:700 20px "Barlow Condensed",sans-serif}.phone .wa{background:#128c4a;color:#fff;border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;border:2px solid #d7232e;color:#d7232e}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header><div class="wrap"><h1 id="club">Swim club</h1><p>Join our swimming lessons. It takes about 2 minutes — just follow steps 1, 2 and 3 below, in order.</p></div></header>
-
-<style>
-main{padding:24px 0 60px}
-.step{margin-bottom:30px}
-.step h2{font-size:30px;display:flex;gap:10px;align-items:center;margin-bottom:12px}
-.step h2 span{width:36px;height:36px;border-radius:50%;background:#d7232e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.slots{display:grid;gap:10px}
-.slot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--card)}
-.slot input{width:22px;min-height:22px;margin:0;accent-color:#1446b8}
-.slot b{font:700 22px/1.1 "Barlow Condensed",sans-serif;display:block}
-.slot .t{color:var(--blue);font-weight:600}
-.slot .f{text-align:right;font-weight:600}
-.slot .f small{display:block;color:var(--mute);font-weight:500}
-.slot:has(input:checked){border-color:#1446b8;background:var(--aqua)}
-.slot.full{opacity:.55;cursor:not-allowed}
-.empty{padding:20px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
-.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fg .full{grid-column:1/-1}
-@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
-.err{color:var(--red);font-size:14px;font-weight:600;min-height:20px;margin-top:8px}
-.pay{background:#0a2a78;color:#fff;border-radius:14px;padding:16px;border-left:6px solid #d7232e}
-.pay pre{white-space:pre-wrap;font:600 18px/1.45 Barlow,sans-serif;margin:6px 0 0}
-.send{display:flex;min-height:56px;align-items:center;justify-content:center;border-radius:14px;background:#128c4a;color:#fff;font:700 22px "Barlow Condensed",sans-serif;text-decoration:none;margin-top:6px}
-.send[aria-disabled=true]{background:var(--line);color:var(--mute)}
-.photo{display:flex;gap:12px;align-items:flex-start;background:var(--aqua);border-radius:14px;padding:14px;margin-top:14px}
-.photo svg{width:32px;height:32px;flex:none;color:#1446b8}
-.sm{font-size:14px;color:var(--mute)}
-</style>
-<style>
-.prog{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
-.prog .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.prog div div{font-size:14px;font-weight:600;color:var(--mute);border-top:6px solid var(--line);padding-top:4px}
-.prog div div.done{color:var(--ok);border-color:var(--ok)}
-.prog div div.now{color:var(--blue);border-color:#1446b8}
-.how{background:var(--aqua);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:17px}
-.how b{color:var(--blue)}
-.step h2 .tick{background:var(--ok)}
-.hint{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px}
-ol.next{margin:14px 0 0;padding-left:1.4em;display:grid;gap:8px}
-.missing{background:light-dark(#fdeced,#3a0e16);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:16px;margin-top:10px}
-.missing ul{margin:4px 0 0;padding-left:1.2em}
-</style>
-<div class="prog" aria-label="Your progress"><div class="wrap"><div id="p1" class="now">1 · Time slot</div><div id="p2">2 · Details</div><div id="p3">3 · Send</div></div></div>
-<main class="wrap">
-  <div class="step" id="st1"><h2><span>1</span>Choose a time</h2>
-    <p class="how"><b>What to do:</b> tap the session that suits the swimmer. The box turns blue when it's chosen.</p>
-    <div class="slots" id="slots"></div></div>
-
-  <form class="step" id="f">
-    <h2 id="h2"><span>2</span>Tell us about the swimmer</h2>
-    <p class="how"><b>What to do:</b> tap each box and type. Boxes marked <b>(needed)</b> must be filled in. The others are optional.</p>
-    <div class="fg">
-      <label class="full">Swimmer's full name (needed)<input id="name" autocomplete="off" required placeholder="e.g. Amina Otieno"></label>
-      <label>Your WhatsApp number (needed)<input id="phone" type="tel" required placeholder="e.g. 0712 345 678"><span class="hint">The coach will reply on this number.</span></label>
-      <label>Parent or guardian's name<input id="contact" placeholder="e.g. Grace Otieno"><span class="hint">Leave empty if the swimmer is you.</span></label>
-      <label>Swimmer's date of birth<input id="dob" type="date"><span class="hint">Tap the box and pick the date. Used to put the swimmer in the right age group.</span></label>
-      <label class="full">Anything the coach should know?<textarea id="notes" rows="2" placeholder="e.g. Beginner, can't swim yet"></textarea></label>
-      <div class="full photo" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-        <label style="flex:1;color:var(--ink)"><b>Photo of the swimmer (needed)</b><span class="hint">Tap below, then take a photo or choose one. A clear face photo helps the coach recognise them at the pool.</span><input id="photo" type="file" accept="image/*"><img id="prev" alt="" hidden style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin-top:8px;border:3px solid #1446b8"></label></div>
-    </div>
-  </form>
-
-  <div class="step">
-    <h2 id="h3"><span>3</span>Send your registration</h2>
-    <p class="how"><b>What to do:</b> check your details, then tap the big green button. Wait a moment until you see "Registration sent".</p>
-    <button class="send" id="send" type="button" aria-disabled="true" style="width:100%;border:0;cursor:pointer">Send registration</button>
-    <div class="missing" id="missing" hidden></div>
-    <div class="err" id="err" role="alert"></div>
-    <div id="done" hidden style="background:light-dark(#e3f6ec,#0b3322);border:3px solid var(--ok);border-radius:14px;padding:16px;margin-top:12px">
-      <h3 style="font-size:28px;color:var(--ok)">✓ Registration sent</h3>
-      <p style="margin:6px 0 0">Thank you! The coach will message you on WhatsApp to confirm the time and the first payment date. You don't need to do anything else now.</p>
-    </div>
-    <h3 style="font-size:24px;margin-top:22px">What happens next</h3>
-    <ol class="next"><li>You tap the green button.</li><li>The coach gets your registration and photo.</li><li>The coach messages you on WhatsApp to confirm the time and first payment date.</li><li>You pay using the details below.</li></ol>
-    <p class="sm">Your details are sent only to the coach.</p>
+<div class="top"><div class="wrap"><b>SwimClub</b><a href="app.html">Coach sign in</a></div></div>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Run your swim club from your phone</h1>
+    <p>Parents sign up online. You see every swimmer by session and age, record M-Pesa payments, and send fee reminders on WhatsApp with one tap.</p>
+    <div class="cta"><a class="btn red" href="app.html?start=1">Start 3 months free</a><a class="btn ghost" href="app.html">Coach sign in</a></div>
   </div>
+  <div class="phone" aria-label="Example of the coach app">
+    <div class="bar">Today · Due in 2 days</div>
+    <div class="c"><b>Amina O.</b><span>Morning beginners · 9 yrs</span><span><span class="chip">Due soon</span> KES 2,000</span><div class="wa">Send reminder</div></div>
+    <div class="c"><b>Brian K.</b><span>Saturday squad · 12 yrs</span><span><span class="chip">Due soon</span> KES 2,500</span><div class="wa">Send reminder</div></div>
+    <small style="color:#4a5677">Example screen</small>
+  </div>
+</div></section>
 
-  <div class="step"><h2><span>4</span>How to pay</h2><p class="how"><b>Pay only after</b> the coach has confirmed your time on WhatsApp.</p><div class="pay"><b>Payment details</b><pre id="pay"></pre></div></div>
-</main>
+<style>
+section.s{padding:56px 0}section.s h2{font-size:clamp(32px,5vw,44px);margin-bottom:22px}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.feat div{border-top:6px solid #1446b8;padding-top:12px}.feat div:nth-child(2n){border-color:#d7232e}
+.feat h3{font-size:24px;margin-bottom:6px}
+@media(max-width:860px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.feat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="s"><div class="wrap">
+  <h2>Everything a coach needs</h2>
+  <div class="feat">
+    <div><h3>Online sign-ups</h3>Share one link. Parents pick a session, type the swimmer's details and add a photo. It lands in your inbox.</div>
+    <div><h3>Sessions and ages</h3>Set your time slots and how many swimmers fit. Swimmers are sorted by session and age group automatically.</div>
+    <div><h3>Payments</h3>Record M-Pesa, cash or bank payments and send a WhatsApp receipt. The next due date moves forward by itself.</div>
+    <div><h3>WhatsApp reminders</h3>Two days before a fee is due, the app lists who to remind. One tap opens WhatsApp with the message written.</div>
+  </div>
+</div></section>
+
+<style>
+.how{background:#e6edfb;background:var(--aqua)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps div{background:var(--bg);border-radius:16px;padding:18px}
+.steps div::before{counter-increment:s;content:counter(s);display:flex;width:44px;height:44px;border-radius:50%;background:#d7232e;color:#fff;font:700 24px "Barlow Condensed",sans-serif;align-items:center;justify-content:center;margin-bottom:10px}
+.steps h3{font-size:24px;margin-bottom:4px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="s how"><div class="wrap">
+  <h2>Ready in 5 minutes</h2>
+  <div class="steps">
+    <div><h3>Create your account</h3>Type your email and a password. No card needed.</div>
+    <div><h3>Add your sessions</h3>Type your training times, fees and how to pay you.</div>
+    <div><h3>Share your link</h3>Post your sign-up link in parents' WhatsApp groups. Sign-ups start arriving.</div>
+  </div>
+</div></section>
+
+<style>
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:820px}
+.price div{border:3px solid var(--line);border-radius:18px;padding:22px}.price div.main{border-color:#1446b8}
+.price b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--blue);margin:8px 0}
+.price ul{margin:10px 0 0;padding-left:1.2em}
+@media(max-width:640px){.price{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="s"><div class="wrap">
+  <h2>Simple pricing</h2>
+  <div class="price">
+    <div><span>First 3 months</span><b>Free</b>Every feature, no card, no commitment.</div>
+    <div class="main"><span>After the trial</span><b id="fee">Monthly fee</b>Pay by M-Pesa. Cancel any time.<ul><li>Unlimited swimmers and sessions</li><li>Download your data whenever you like</li></ul></div>
+  </div>
+  <p style="margin-top:24px"><a class="btn red" href="app.html?start=1">Start 3 months free</a></p>
+</div></section>
+
+<footer style="background:#0a2a78;color:#fff;padding:24px 0;font-size:15px"><div class="wrap">© 2026 Halima Said · SwimClub. All rights reserved.</div></footer>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-{
-const $=q=>document.querySelector(q);
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const phoneOf=p=>{let d=String(p||'').replace(/\D/g,'');const cc=String(window.SWIM_CONFIG?.COUNTRY_CODE||'254');if(d.startsWith('0')&&d.length==10)d=cc+d.slice(1);else if(d.length==9)d=cc+d;return d};
-const t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
-const when=s=>[s.days?.length?s.days.join(', '):'',s.start?t12(s.start)+(s.end?'–'+t12(s.end):''):''].filter(Boolean).join(' · ');
-let C={club:'Swim club',currency:'KES',pay:'',slots:[]},taken={},photo=null,sending=false,sb=null,ready=false;
-const draw=()=>{
- $('#club').textContent=C.club;document.title=C.club+' sign-up';
- $('#pay').textContent=C.pay||'The coach will share payment details when confirming your time.';
- const ss=(C.slots||[]).filter(x=>x&&x.id);
- $('#slots').innerHTML=ss.length?ss.map(s=>{const left=s.cap?Math.max(0,s.cap-(taken[s.id]||0)):null,full=left===0;
-  return `<label class="slot${full?' full':''}"><input type="radio" name="slot" value="${esc(s.id)}"${full?' disabled':''}><span><b>${esc(s.name)}</b><span class="t">${esc(when(s))}</span></span><span class="f">${s.fee?esc(C.currency+' '+Number(s.fee).toLocaleString()):''}<small>${full?'Full':left!=null?left+' places left':''}</small></span></label>`}).join(''):'<div class="empty">Time slots will be listed here soon. You can still register and the coach will suggest a time.</div>';
- update()};
-const s1=()=>!(C.slots||[]).length||!!document.querySelector('[name=slot]:checked');
-const s2=()=>!!$('#name').value.trim()&&phoneOf($('#phone').value).length>=10&&!!photo;
-const problems=()=>{const p=[];if(!ready)p.push('Sign-ups open soon. Please check back later.');
- if(!s1())p.push('Step 1: tap a time.');if(!$('#name').value.trim())p.push("Step 2: type the swimmer's name.");if(phoneOf($('#phone').value).length<10)p.push('Step 2: type your WhatsApp number, e.g. 0712 345 678.');if(!photo)p.push('Step 2: add a photo of the swimmer.');return p};
-function update(){const p=problems(),ok=!p.length&&!sending,a=$('#send'),m=$('#missing');a.setAttribute('aria-disabled',!ok);
- a.textContent=sending?'Sending… please wait':p.length?'Finish steps 1 and 2 first':'Send registration';
- m.hidden=!p.length;m.innerHTML=p.length?'<b>Still to do:</b><ul>'+p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
- const d1=s1(),d2=s2();[['p1',d1,!d1],['p2',d2,d1&&!d2],['p3',false,d1&&d2]].forEach(([i,done,now])=>{$('#'+i).className=done?'done':now?'now':''});
- const n1=$('#st1 h2 span'),n2=$('#h2 span');n1.className=d1&&C.slots.length?'tick':'';n1.textContent=d1&&C.slots.length?'✓':'1';n2.className=d2?'tick':'';n2.textContent=d2?'✓':'2'}
-const shrink=f=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const r=Math.min(1,500/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
-$('#photo').addEventListener('change',async()=>{const f=$('#photo').files[0];photo=null;$('#prev').hidden=true;
- if(f){try{photo=await shrink(f);$('#prev').src=URL.createObjectURL(photo);$('#prev').hidden=false}catch(e){$('#err').textContent="That photo couldn't be read. Please try another photo."}}update()});
-document.addEventListener('input',update);document.addEventListener('change',update);
-$('#f').addEventListener('submit',e=>e.preventDefault());
-$('#send').addEventListener('click',async()=>{const p=problems();if(p.length){$('#missing').scrollIntoView({block:'center'});return}if(sending)return;
- sending=true;$('#err').textContent='';update();
- try{const id='c'+crypto.randomUUID().replace(/-/g,'').slice(0,16),path='signups/'+id+'.jpg',sid=document.querySelector('[name=slot]:checked')?.value||'',sl=(C.slots||[]).find(x=>x.id===sid);
-  const up=await sb.storage.from('photos').upload(path,photo,{contentType:'image/jpeg'});if(up.error)throw up.error;
-  const today=new Date(),ymd=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-  const r=await sb.from('clients').insert({id,data:{name:$('#name').value.trim(),contact:$('#contact').value.trim(),phone:$('#phone').value.trim(),dob:$('#dob').value,slot:sid,requestedSlot:sl?sl.name+(when(sl)?' ('+when(sl)+')':''):'Please suggest one',notes:$('#notes').value.trim(),photo:path,status:'pending',fee:Number(sl?.fee||0),cycle:'monthly',nextDue:ymd,active:true,created:Date.now()}});
-  if(r.error)throw r.error;
-  $('#done').hidden=false;$('#send').hidden=true;$('#missing').hidden=true;$('#done').scrollIntoView({block:'center'})
- }catch(e){$('#err').textContent='Sorry, it did not send. Check your internet and tap the button again.'}finally{sending=false;update()}});
-draw();
-const CFG=window.SWIM_CONFIG||{};
-if(window.supabase&&CFG.SUPABASE_URL&&!/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY)){
- sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:false}});
- Promise.all([sb.from('settings').select('data').eq('id','club').maybeSingle(),sb.rpc('slot_counts')]).then(([st,ct])=>{
-  if(st.data?.data){const d=st.data.data;C={...C,club:d.club||C.club,currency:d.currency||'KES',pay:d.pay||'',slots:d.slots||[]}}
-  (ct.data||[]).forEach(x=>taken[x.slot_id]=Number(x.taken));ready=!st.error;draw()}).catch(()=>{})}
-}
+{const C=window.SWIM_CONFIG||{};
+ if(window.supabase&&C.SUPABASE_URL&&!/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){
+  window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY,{auth:{persistSession:false}}).from('app_settings').select('fee').eq('id',1).maybeSingle()
+   .then(r=>{if(r.data?.fee)document.getElementById('fee').textContent=r.data.fee}).catch(()=>{})}}
 </script>
 </body>
 </html>
