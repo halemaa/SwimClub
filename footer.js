@@ -14,7 +14,7 @@
   document.head.appendChild(st);
   // Small admin dot: only in the footer of the sign-in page
   if (/signin\.html$/.test(location.pathname)) {
-    var d = document.createElement('a'); d.className = 'site-foot-hq'; d.href = 'hq-7jaaoqdgi6kb.html'; d.rel = 'nofollow'; d.setAttribute('aria-label', 'Admin'); d.innerHTML = '&bull;';
+    var d = document.createElement('a'); d.className = 'site-foot-hq'; d.href = 'hq-7jaaoqdgi6kb.html?r=202612231724'; d.rel = 'nofollow'; d.setAttribute('aria-label', 'Admin'); d.innerHTML = '&bull;';
     f.querySelector('p').appendChild(d);
   }
   var go = function () { document.body.appendChild(f); };

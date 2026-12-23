@@ -31,7 +31,7 @@ section{margin:26px 0}h2{font-size:28px;margin-bottom:10px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>SwimDesk admin</h1><nav class="anav"><a href="./">Home</a><a href="app.html">Coach desk</a><button id="out" hidden>Sign out</button></nav></div></header>
+<header><div class="wrap"><h1>SwimDesk admin</h1><nav class="anav"><a href="./">Home</a><a href="app.html?r=202612231724">Coach desk</a><button id="out" hidden>Sign out</button></nav></div></header>
 <main class="wrap">
   <form class="login" id="login" hidden>
     <h2>Admin sign in</h2>
@@ -42,14 +42,14 @@ section{margin:26px 0}h2{font-size:28px;margin-bottom:10px}
   <div id="main" hidden>
     <section><div class="stats"><div><b id="nClubs">0</b>clubs</div><div><b id="nTrial">0</b>on free trial</div><div><b id="nPaid">0</b>paid up</div><div><b id="nDue">0</b>due or locked</div></div></section>
     <section><h2>Payments to confirm</h2><p class="meta">Check each M-Pesa code against your M-Pesa messages before confirming. Confirming adds one month.</p><div id="pending"></div></section>
-    <section><h2>Clubs</h2><p class="meta">For privacy, swimmers' details stay inside each coach's own desk. To manage swimmers of your own club, open <a href="app.html">Coach desk</a>.</p><div id="clubs"></div></section>
+    <section><h2>Clubs</h2><p class="meta">For privacy, swimmers' details stay inside each coach's own desk. To manage swimmers of your own club, open <a href="app.html?r=202612231724">Coach desk</a>.</p><div id="clubs"></div></section>
     <section><h2>Price and payment details</h2><p class="meta">Shown on the website and in every coach's app.</p>
       <form id="setf" style="display:grid;gap:8px;max-width:600px"><label>Monthly fee<input id="fee" required style="width:100%"></label><label>How coaches pay you<input id="payto" required style="width:100%"></label><div><button class="pri">Save</button></div></form></section>
   </div>
 </main>
 <div id="toast" role="status"></div>
 <script src="config.js?v=3"></script>
-<script src="footer.js?v=5"></script>
+<script src="footer.js?v=6"></script>
 <script src="pwtoggle.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

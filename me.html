@@ -131,7 +131,7 @@ main{padding:14px 0 30px}
     <form class="card" id="claim"><h2 style="font-size:22px">Add a swimmer</h2>
       <p class="meta" style="margin:4px 0 10px">Got an invite code from a coach? Type it here.</p>
       <input id="code" placeholder="e.g. K7M2QX9P" autocomplete="off" autocapitalize="characters" required>
-      <div class="acts" style="margin-top:12px"><button class="pri">Add swimmer</button><a class="btn" href="signin.html?role=member">Register a new swimmer</a></div>
+      <div class="acts" style="margin-top:12px"><button class="pri">Add swimmer</button><a class="btn" href="signin.html?role=member&amp;r=202612231724">Register a new swimmer</a></div>
       <div class="msg" id="claimMsg" role="alert"></div></form>
     <div class="card"><button class="red" id="out" style="width:100%">Sign out</button></div>
   </section>
@@ -139,7 +139,7 @@ main{padding:14px 0 30px}
 <div id="toast" role="status"></div>
 
 <script src="config.js?v=3"></script>
-<script src="footer.js?v=5"></script>
+<script src="footer.js?v=6"></script>
 <script src="pwtoggle.js?v=3"></script>
 <script src="swimmer.js?v=1"></script>
 <script>SwimDeskSwimmer(document.getElementById('strip'),'free',{top:'-12px',height:'110px',width:170,seconds:11})</script>
@@ -170,7 +170,7 @@ const show=t=>{document.querySelectorAll('#menu [data-view]').forEach(b=>b.setAt
 document.querySelectorAll('#menu [data-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view);scrollTo({top:0,behavior:'smooth'})}));
 
 const C=window.SWIM_CONFIG||{};
-if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk is not connected yet.';$('#out').addEventListener('click',()=>hardOut('signin.html?role=member'));$('#outMenu').addEventListener('click',()=>hardOut('signin.html?role=member'))}
+if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk is not connected yet.';$('#out').addEventListener('click',()=>hardOut('signin.html?role=member&t='+Date.now()));$('#outMenu').addEventListener('click',()=>hardOut('signin.html?role=member&t='+Date.now()))}
 else{
  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
  const money=(cl,n)=>`${cl?.currency||'KES'} ${Number(n||0).toLocaleString()}`;
@@ -235,8 +235,8 @@ else{
   const r=await sb.rpc('claim_swimmer',{p_code:$('#code').value});
   if(r.error){m.className='msg bad';m.textContent=/not valid/.test(r.error.message)?'That code isn\'t valid or was already used. Please check it with your coach.':r.error.message;return}
   m.className='msg good';m.textContent=r.data+' was added to your account.';$('#code').value='';await load()});
- $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=member')});
- sb.auth.getSession().then(({data})=>{if(!data.session){location.replace('signin.html?role=member');return}
+ $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=member&t='+Date.now())});
+ sb.auth.getSession().then(({data})=>{if(!data.session){location.replace('signin.html?role=member&t='+Date.now());return}
   if(new URLSearchParams(location.search).get('linked')){toast('Your swimmer is now linked to your account.');history.replaceState(null,'',location.pathname)}
   const h=location.hash.slice(1);if(['in','pa','ac'].includes(h))show(h);
   load()});

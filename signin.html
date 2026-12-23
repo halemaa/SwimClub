@@ -110,7 +110,7 @@ input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;bo
   </div>
 </main>
 <script src="config.js?v=3"></script>
-<script src="footer.js?v=5"></script>
+<script src="footer.js?v=6"></script>
 <script src="pwtoggle.js?v=3"></script>
 <script src="water.js?v=1"></script>
 <script src="swimmer.js?v=1"></script>
@@ -138,17 +138,17 @@ if(role)setRole(role);
 
 const C=window.SWIM_CONFIG||{};
 const hardOut=to=>{try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=to};
-if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#msg').textContent='SwimDesk is not connected to its database yet, so signing in is switched off for now.';$('#msg').className='msg bad';$('#out').addEventListener('click',()=>hardOut('signin.html'))}
+if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#msg').textContent='SwimDesk is not connected to its database yet, so signing in is switched off for now.';$('#msg').className='msg bad';$('#out').addEventListener('click',()=>hardOut('signin.html?t='+Date.now()))}
 else{
  const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
  const here=()=>location.origin+location.pathname+'?role='+encodeURIComponent(role||'member')+(invite?'&invite='+encodeURIComponent(invite):'');
  async function after(){
   if(invite){const r=await sb.rpc('claim_swimmer',{p_code:invite});
    if(r.error&&!/already used/.test(r.error.message)){$('#msg').className='msg bad';$('#msg').textContent='Signed in, but the invite didn\'t work: '+r.error.message;}
-   location.replace('me.html'+(r.error?'':'?linked=1'));return}
+   location.replace('me.html?t='+Date.now()+(r.error?'':'&linked=1'));return}
   const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0};
-  if(role==='coach'||(!role&&w.is_coach))location.replace('app.html');
-  else location.replace('me.html')}
+  if(role==='coach'||(!role&&w.is_coach))location.replace('app.html?t='+Date.now());
+  else location.replace('me.html?t='+Date.now())}
  $('#auth').addEventListener('submit',async e=>{e.preventDefault();const email=$('#email').value.trim(),password=$('#pass').value,m=$('#msg');m.className='msg';
   m.textContent=mode==='in'?'Signing in…':'Creating your account…';
   if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email,password});if(error){m.className='msg bad';m.textContent='That email or password is not right. Please try again.';return}}
@@ -160,8 +160,8 @@ else{
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){$('#flow').hidden=true;$('#signedIn').hidden=true;$('#resetForm').hidden=false;$('#title').textContent='New password';$('#lead').textContent='Almost there.'}});
  $('#resetForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#newPass').value});
   $('#resetMsg').className=error?'msg bad':'msg good';$('#resetMsg').textContent=error?'Could not save: '+error.message:'Password saved. Taking you in…';if(!error)setTimeout(after,900)});
- $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html')});
- $('#toCoach').addEventListener('click',()=>location.href='app.html');$('#toMember').addEventListener('click',()=>location.href='me.html');$('#toChoose').addEventListener('click',after);
+ $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?t='+Date.now())});
+ $('#toCoach').addEventListener('click',()=>location.href='app.html?t='+Date.now());$('#toMember').addEventListener('click',()=>location.href='me.html?t='+Date.now());$('#toChoose').addEventListener('click',after);
  sb.auth.getSession().then(async({data})=>{if(!data.session||!$('#resetForm').hidden)return;
   if(invite){after();return}
   const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0};

@@ -289,7 +289,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
     <label>Your WhatsApp number<input id="nPhone" type="tel" required placeholder="e.g. 0712 345 678"></label>
   </div>
   <p class="meta" id="nMsg" role="alert"></p>
-  <div class="acts"><a class="btn" href="me.html">I'm a member, not a coach</a><button class="pri" type="submit">Start my free trial</button></div>
+  <div class="acts"><a class="btn" href="me.html?r=202612231724">I'm a member, not a coach</a><button class="pri" type="submit">Start my free trial</button></div>
 </form></div>
 <div class="ov" id="kOv"><div class="dlg">
   <div class="row sp"><h2 style="margin:0" id="kTitle">Subscription</h2><button type="button" id="kClose">Close</button></div>
@@ -305,7 +305,7 @@ details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer
 <div id="toast" role="status"></div>
 
 <script src="config.js?v=3"></script>
-<script src="footer.js?v=5"></script>
+<script src="footer.js?v=6"></script>
 <script src="pwtoggle.js?v=3"></script>
 <script src="swimmer.js?v=1"></script>
 <script>SwimDeskSwimmer(document.getElementById('strip'),'free',{top:'-12px',height:'110px',width:170,seconds:11})</script>
@@ -532,7 +532,7 @@ let day=today();setInterval(()=>{if(today()!==day){day=today();renderAll()}},600
 renderAll();
 const CFG=window.SWIM_CONFIG||{};
 const hardOut=to=>{try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=to};
-if(!window.supabase||!CFG.SUPABASE_URL||/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY)){note('SwimDesk is not connected to its database yet, so signing in and saving are switched off. (Website owner: add the Supabase details to config.js.)');['#outBtn','#kOut'].forEach(id=>$(id)?.addEventListener('click',()=>hardOut('signin.html?role=coach')))}
+if(!window.supabase||!CFG.SUPABASE_URL||/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_KEY)){note('SwimDesk is not connected to its database yet, so signing in and saving are switched off. (Website owner: add the Supabase details to config.js.)');['#outBtn','#kOut'].forEach(id=>$(id)?.addEventListener('click',()=>hardOut('signin.html?role=coach&t='+Date.now())))}
 else{
  const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
  const q=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
@@ -577,7 +577,7 @@ else{
  $('#kData').addEventListener('click',()=>{const a=document.createElement('a');
   const body='SWIMMERS\n'+csv([['Name','Parent/contact','WhatsApp','Date of birth','Time slot','Fee','Next due','Status'],...clients.map(c=>[c.name,c.contact,c.phone,c.dob,slotName(c.slot),c.fee,c.nextDue,stLabel[stOf(c)]])])+'\n\nPAYMENTS\n'+csv([['Date','Swimmer','Slot','Amount','Method','Ref'],...payments.map(p=>[p.date,p.name,p.slotName,p.amount,p.method,p.ref])]);
   a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='swim-club-data-'+today()+'.csv';document.body.append(a);a.click();a.remove()});
- $('#kOut').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=coach')});
+ $('#kOut').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=coach&t='+Date.now())});
  $('#kCheck').addEventListener('click',async()=>{await load();if(!locked)toast('Subscription active — thank you!')});
  $('#kClose').addEventListener('click',()=>{if(!locked)kOv.classList.remove('on')});
  $('#subBtn').addEventListener('click',()=>{setMenu(false);showSub(true)});
@@ -612,10 +612,10 @@ else{
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){lOv.classList.remove('on');note('');showReset()}});
  function showReset(){const d=document.createElement('div');d.className='ov on';d.innerHTML='<form class="dlg" style="max-width:420px"><h2>Set a new password</h2><label>New password<input type="password" id="rp" minlength="8" required autocomplete="new-password"></label><div class="acts"><button class="pri">Save password</button></div></form>';
   document.body.append(d);d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:d.querySelector('#rp').value});if(error){toast('Could not save: '+error.message);return}d.remove();toast('Password saved');load()})}
- $('#outBtn').addEventListener('click',async()=>{setMenu(false);try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=coach')});
+ $('#outBtn').addEventListener('click',async()=>{setMenu(false);try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=coach&t='+Date.now())});
  const start=new URLSearchParams(location.search).get('start')==='1';
  sb.from('app_settings').select('fee').eq('id',1).maybeSingle().then(r=>{if(r.data)APP={...APP,...r.data};setMode(start?'up':'in')});
- sb.auth.getSession().then(({data})=>{if(data.session)load();else location.replace('signin.html?role=coach'+(start?'&new=1':''))});
+ sb.auth.getSession().then(({data})=>{if(data.session)load();else location.replace('signin.html?role=coach&t='+Date.now()+(start?'&new=1':''))});
  setInterval(()=>{if(!document.hidden&&!lOv.classList.contains('on'))load()},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!lOv.classList.contains('on'))load()});
 }
