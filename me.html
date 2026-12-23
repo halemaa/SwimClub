@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f7fd,#061331);--card:light-dark(#ffffff,#0b1d45);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4a5677,#a7b6d8);--aqua:light-dark(#e6f1fb,#0e2453);--line:light-dark(#d9e2f2,#1f3566);--blue:light-dark(#1446b8,#7aa4ff);--red:light-dark(#c8102e,#ff5a64);--ok:light-dark(#0f7a4a,#4cd391)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:820px;margin:0 auto;padding:0 16px}
 :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
@@ -37,11 +37,19 @@ header .bar span{font-size:14px;opacity:.85}
 .who button[aria-pressed=true]{border:2px solid #1446b8;background:var(--aqua)}
 .av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:var(--aqua);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font:700 18px "Barlow Condensed",sans-serif;border:2px solid #1446b8}
 .av.big{width:92px;height:92px;font-size:34px;border-width:4px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{border:0;border-radius:0;flex-direction:column;gap:2px;min-height:64px;font-size:13px;background:transparent;color:var(--mute)}
-.tabs button svg{width:24px;height:24px}
-.tabs button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 3px 0 #d7232e}
-@media(min-width:761px){body{padding-bottom:0}.tabs{position:sticky;top:0;bottom:auto;max-width:820px;margin:14px auto 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(10,42,120,.08)}.tabs button{flex-direction:row;font-size:16px;gap:8px}.tabs button[aria-selected=true]{background:var(--aqua);box-shadow:inset 0 -3px 0 #d7232e}}
+nav.top{position:sticky;top:0;z-index:15;background:#0a2a78;border-bottom:3px solid #d7232e;color:#fff}
+.nbar{display:flex;align-items:center;gap:12px;min-height:58px}
+.nbar b{font:700 24px/1 "Barlow Condensed",sans-serif}
+#menuBtn{width:48px;padding:0;border:0;background:transparent;color:#fff}
+.hb,.hb::before,.hb::after{display:block;width:22px;height:3px;border-radius:2px;background:#fff;position:relative;content:"";transition:transform .2s}
+.hb::before{position:absolute;top:-7px}.hb::after{position:absolute;top:7px}
+[aria-expanded=true] .hb{background:transparent}[aria-expanded=true] .hb::before{transform:translateY(7px) rotate(45deg)}[aria-expanded=true] .hb::after{transform:translateY(-7px) rotate(-45deg)}
+#menu{position:absolute;left:0;right:0;top:100%;background:var(--card);color:var(--ink);border-bottom:3px solid #1446b8;box-shadow:0 12px 24px rgba(10,42,120,.25)}
+#menu .wrap{display:grid;gap:4px;padding-block:10px;max-width:480px;margin-left:0}
+#menu button{justify-content:flex-start;border:0;background:transparent;font-size:18px;gap:12px}
+#menu button svg{width:22px;height:22px;color:var(--blue)}
+#menu button[aria-selected=true]{background:var(--aqua);color:var(--blue);border-left:5px solid #d7232e}
+#menu hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 main{padding:14px 0 30px}
 .panel{display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(10,42,120,.06)}
@@ -72,29 +80,29 @@ main{padding:14px 0 30px}
 .ro div{background:var(--aqua);border-radius:12px;padding:10px 12px}.ro b{display:block}
 .photo{display:flex;gap:14px;align-items:center}
 .msg{min-height:22px;font-weight:600}.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}
-.empty{text-align:center;padding:26px 16px}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#0a2a78;color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:20;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0a2a78;color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:20;max-width:92vw}
 </style>
+<nav class="top"><div class="wrap nbar"><button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span class="hb"></span></button><b id="curView">Member info</b></div>
+<div id="menu" hidden><div class="wrap">
+  <button data-view="in" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Member info</button>
+  <button data-view="pa" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button>
+  <hr>
+  <button data-view="ac" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account settings</button>
+  <button id="outMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</button>
+</div></div></nav>
 <header>
-  <div class="wrap bar"><a href="./">SwimDesk</a><span>Member account</span></div>
   <div class="wrap hi"><h1 id="hello">Hello!</h1><p id="sub">Your swimming in one place.</p></div>
   <div class="swimstrip" id="strip" aria-hidden="true"></div>
   <svg class="wv" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V11C1100 26 1000 0 900 11S700 26 600 11 400 0 300 11 100 26 0 11Z" fill="#0a3b93"/></svg>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Account sections">
-  <button role="tab" data-tab="ov" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
-  <button role="tab" data-tab="pa" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button>
-  <button role="tab" data-tab="de" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Details</button>
-  <button role="tab" data-tab="ac" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
-</nav>
+
 
 <main class="wrap">
   <div id="note" class="card" hidden></div>
   <div class="who" id="who" role="group" aria-label="Choose swimmer"></div>
-  <section class="panel" id="ov"></section>
-  <section class="panel" id="pa" hidden></section>
-  <section class="panel" id="de" hidden>
+  <section class="panel" id="in"><div id="inTop" class="panel"></div>
+
     <form class="card" id="df">
       <h2>Edit details</h2>
       <p class="meta" style="margin:4px 0 14px">Keep these up to date so your coach can reach you. Changes save straight away.</p>
@@ -114,6 +122,7 @@ main{padding:14px 0 30px}
       <div class="ro" id="ro"></div>
     </div>
   </section>
+  <section class="panel" id="pa" hidden></section>
   <section class="panel" id="ac" hidden>
     <div class="card"><h2 style="font-size:22px">Signed in as</h2><p style="margin:6px 0 0;font-weight:600" id="email"></p></div>
     <form class="card" id="pwf"><h2 style="font-size:22px">Change password</h2>
@@ -152,11 +161,16 @@ const lock=(txt)=>`<span class="lock"><svg viewBox="0 0 24 24" fill="none" strok
 const hardOut=to=>{try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.href=to};
 let sw=[],pays=[],clubs={},photos={},cur=null,sb=null,picked=null;
 
-const show=t=>{document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['ov','pa','de','ac'].forEach(id=>$('#'+id).hidden=id!==t);$('#who').hidden=t==='ac'||sw.length<2;try{history.replaceState(null,'','#'+t)}catch(e){}};
-document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);scrollTo({top:0,behavior:'smooth'})}));
+const menu=$('#menu'),mb=$('#menuBtn'),NAMES={in:'Member info',pa:'Payments',ac:'Account settings'};
+const setMenu=o=>{menu.hidden=!o;mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu')};
+mb.addEventListener('click',()=>setMenu(menu.hidden));
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('nav.top'))setMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+const show=t=>{document.querySelectorAll('#menu [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===t));['in','pa','ac'].forEach(id=>$('#'+id).hidden=id!==t);$('#curView').textContent=NAMES[t];$('#who').hidden=t==='ac'||sw.length<2;setMenu(false);try{history.replaceState(null,'','#'+t)}catch(e){}};
+document.querySelectorAll('#menu [data-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view);scrollTo({top:0,behavior:'smooth'})}));
 
 const C=window.SWIM_CONFIG||{};
-if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk is not connected yet.';$('#out').addEventListener('click',()=>hardOut('signin.html?role=member'))}
+if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){$('#note').hidden=false;$('#note').textContent='SwimDesk is not connected yet.';$('#out').addEventListener('click',()=>hardOut('signin.html?role=member'));$('#outMenu').addEventListener('click',()=>hardOut('signin.html?role=member'))}
 else{
  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
  const money=(cl,n)=>`${cl?.currency||'KES'} ${Number(n||0).toLocaleString()}`;
@@ -178,20 +192,21 @@ else{
   $('#sub').textContent=sw.length?`${sw.length} swimmer${sw.length==1?'':'s'} on your account.`:'Your swimming in one place.';
   $('#who').innerHTML=sw.map(x=>`<button type="button" data-sw="${esc(x.id)}" aria-pressed="${x.id===cur}">${avatar(x)}<span>${esc(x.name)}</span></button>`).join('');
   $('#who').hidden=sw.length<2||!$('#ac').hidden;
-  if(!s){const e='<div class="card empty"><h2>No swimmers linked yet</h2><p class="meta">When your coach places your swimmer in a session, they send you a WhatsApp link. Open it, or add the invite code under <b>Account</b>.</p><button class="pri" data-go="ac">Go to Account</button></div>';
-   $('#ov').innerHTML=e;$('#pa').innerHTML=e;$('#df').hidden=true;$('#ro').innerHTML='';return}
+  if(!s){$('#inTop').innerHTML='';$('#pa').innerHTML='';$('#df').hidden=true;$('#ro').closest('.card').hidden=true;if($('#ac').hidden)show('ac');return}
+  $('#ro').closest('.card').hidden=false;
   $('#df').hidden=false;
   const cl=clubs[s.club_id]||{},slot=(cl.slots||[]).find(x=>x.id===s.slot),a=ageOf(s.dob),t=today(),d=s.nextDue?days(t,s.nextDue):null,pend=s.status==='pending';
   const st=pend?['pend','Waiting for a session']:s.active===false?['off','Paused']:d==null?['ok','Active']:d<0?['late',`${-d} day${d==-1?'':'s'} overdue`]:d<=2?['soon',d==0?'Due today':`Due in ${d} day${d==1?'':'s'}`]:['ok','Paid up'];
   const when=slot?[slot.days?.join(', '),slot.start?t12(slot.start)+(slot.end?'–'+t12(slot.end):''):''].filter(Boolean).join(' · '):'';
   const coach=phoneOf(cl.phone),hi=`Hello Coach, this is ${s.contact||s.name} about ${s.name}. `;
-  $('#ov').innerHTML=`<div class="card hero">${avatar(s,true)}<div><h2>${esc(s.name)}</h2><div class="meta">${esc(cl.club||'Your club')}${a!=null?' · '+a+' yrs':''}</div><span class="chip ${st[0]}">${esc(st[1])}</span></div></div>
-   <div class="tiles"><div class="card tile due"><span class="meta">Next payment</span><b>${pend?'—':esc(money(cl,s.fee))}</b><span class="meta">${pend?'After your session is confirmed':d==null?'':d<0?'Was due '+esc(fd(s.nextDue)):'Due '+esc(fd(s.nextDue))}</span><br>${lock()}</div>
-    <div class="card tile sess"><span class="meta">Session</span><b>${esc(slot?.name||(pend?'Not chosen yet':'—'))}</b><span class="meta">${esc(when)}</span><br>${lock()}</div></div>
-   ${cl.pay&&!pend?`<div class="pay"><span style="opacity:.8">How to pay ${esc(cl.club||'the coach')}</span><pre>${esc(cl.pay)}</pre><button data-copy="${esc(cl.pay)}">Copy payment details</button></div>`:''}
-   <div class="acts">${coach?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${coach}?text=${encodeURIComponent(hi)}">Message coach</a>`:''}${coach&&!pend?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${coach}?text=${encodeURIComponent(hi+'I have paid '+money(cl,s.fee)+'. M-Pesa code: ')}">I've paid — tell coach</a>`:''}</div>`;
+  $('#inTop').innerHTML=`<div class="card hero">${avatar(s,true)}<div><h2>${esc(s.name)}</h2><div class="meta">${esc(cl.club||'Your club')}${a!=null?' · '+a+' yrs':''}</div><span class="chip ${st[0]}">${esc(st[1])}</span></div></div>
+   <div class="card tile sess"><span class="meta">Session</span><b>${esc(slot?.name||(pend?'Not chosen yet':'—'))}</b><span class="meta">${esc(when)}</span><br>${lock()}</div>
+   ${coach?`<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${coach}?text=${encodeURIComponent(hi)}">Message coach</a></div>`:''}`;
   const hist=pays.filter(p=>p.clientId===s.id).sort((x,y)=>(y.date||'').localeCompare(x.date||'')),yr=String(new Date().getFullYear()),tot=hist.filter(p=>(p.date||'').startsWith(yr)).reduce((n,p)=>n+Number(p.amount||0),0);
-  $('#pa').innerHTML=`<div class="card"><div class="sum"><div><span class="meta">Paid in ${yr}</span><br><b>${esc(money(cl,tot))}</b></div><span class="meta">${hist.length} payment${hist.length==1?'':'s'}</span></div></div>
+  $('#pa').innerHTML=`<div class="card tile due"><span class="meta">Next payment for ${esc(s.name)}</span><b>${pend?'—':esc(money(cl,s.fee))}</b><span class="meta">${pend?'After your session is confirmed':d==null?'':d<0?'Was due '+esc(fd(s.nextDue)):'Due '+esc(fd(s.nextDue))}</span> <span class="chip ${st[0]}">${esc(st[1])}</span><br>${lock()}</div>
+   ${cl.pay&&!pend?`<div class="pay"><span style="opacity:.8">How to pay ${esc(cl.club||'the coach')}</span><pre>${esc(cl.pay)}</pre><button data-copy="${esc(cl.pay)}">Copy payment details</button></div>`:''}
+   ${coach&&!pend?`<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${coach}?text=${encodeURIComponent(hi+'I have paid '+money(cl,s.fee)+'. M-Pesa code: ')}">I've paid — tell coach</a></div>`:''}
+   <div class="card"><div class="sum"><div><span class="meta">Paid in ${yr}</span><br><b>${esc(money(cl,tot))}</b></div><span class="meta">${hist.length} payment${hist.length==1?'':'s'}</span></div></div>
    <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Receipts</h2>${hist.length?`<ul class="tl">${hist.map(p=>`<li><span><b>${esc(fd(p.date))}</b><br><span class="meta">${esc(p.method||'')}${p.ref?' · '+esc(p.ref):''}</span></span><b>${esc(money(cl,p.amount))}</b></li>`).join('')}</ul>`:'<p class="meta">No payments recorded yet. They appear here when your coach records them.</p>'}
    <p style="margin:10px 0 0">${lock('Payments are recorded by your coach')}</p></div>`;
   if(!document.activeElement?.closest('#df')){$('#dContact').value=s.contact||'';$('#dPhone').value=s.phone||'';$('#dDob').value=s.dob||'';$('#dNotes').value=s.memberNotes||'';$('#dPhoto').value='';picked=null;$('#dAv').innerHTML=avatar(s,true)}
@@ -201,6 +216,7 @@ else{
   if(c.dataset.copy)navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Payment details copied'),()=>toast('Could not copy'));
   if(c.dataset.sw){cur=c.dataset.sw;$('#dMsg').textContent='';render()}
   if(c.dataset.go)show(c.dataset.go)});
+ $('#outMenu').addEventListener('click',()=>$('#out').click());
  const shrink=f=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const r=Math.min(1,500/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
  $('#dPhoto').addEventListener('change',async()=>{const f=$('#dPhoto').files[0];if(!f)return;try{picked=await shrink(f);$('#dAv').innerHTML=`<img class="av big" alt="" src="${URL.createObjectURL(picked)}">`}catch(e){picked=null;$('#dMsg').className='msg bad';$('#dMsg').textContent='That photo could not be read. Try another one.'}});
  $('#df').addEventListener('submit',async e=>{e.preventDefault();const s=sw.find(x=>x.id===cur),m=$('#dMsg');if(!s)return;
@@ -221,7 +237,7 @@ else{
  $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?role=member')});
  sb.auth.getSession().then(({data})=>{if(!data.session){location.replace('signin.html?role=member');return}
   if(new URLSearchParams(location.search).get('linked')){toast('Your swimmer is now linked to your account.');history.replaceState(null,'',location.pathname)}
-  const h=location.hash.slice(1);if(['ov','pa','de','ac'].includes(h))show(h);
+  const h=location.hash.slice(1);if(['in','pa','ac'].includes(h))show(h);
   load()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement?.closest('form'))load()});
 }
