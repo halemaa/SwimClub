@@ -71,7 +71,7 @@ input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:8px 12px;bo
 
   <!-- already signed in -->
   <div id="signedIn" hidden>
-    <p class="how">You're signed in as <b id="who"></b>.</p>
+    <p class="how">You're already signed in on this device.</p>
     <button class="go blue" id="toCoach" hidden>Open my coach desk</button>
     <button class="go" id="toMember" hidden>Open my member page</button>
     <button class="go blue" id="toChoose" hidden>Continue</button>
@@ -165,7 +165,7 @@ else{
  sb.auth.getSession().then(async({data})=>{if(!data.session||!$('#resetForm').hidden)return;
   if(invite){after();return}
   const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0};
-  $('#flow').hidden=true;$('#signedIn').hidden=false;$('#who').textContent=data.session.user.email;$('#title').textContent='Welcome back';$('#lead').textContent='Where would you like to go?';
+  $('#flow').hidden=true;$('#signedIn').hidden=false;$('#title').textContent='Welcome back';$('#lead').textContent='Where would you like to go?';
   $('#toCoach').hidden=!w.is_coach;$('#toMember').hidden=!Number(w.swimmers);$('#toChoose').hidden=w.is_coach||Number(w.swimmers)>0});
 }
 }
