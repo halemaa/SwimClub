@@ -146,9 +146,11 @@ else{
   if(invite){const r=await sb.rpc('claim_swimmer',{p_code:invite});
    if(r.error&&!/already used/.test(r.error.message)){$('#msg').className='msg bad';$('#msg').textContent='Signed in, but the invite didn\'t work: '+r.error.message;}
    location.replace('me.html?t='+Date.now()+(r.error?'':'&linked=1'));return}
-  const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0};
-  if(role==='coach'||(!role&&w.is_coach))location.replace('app.html?t='+Date.now());
-  else location.replace('me.html?t='+Date.now())}
+  go()}
+ // open the page this account belongs to: coach -> coach desk, member -> member page
+ async function go(){const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0},n=Number(w.swimmers)||0;
+  const dest=w.is_coach&&n>0?(role==='member'?'me':'app'):w.is_coach?'app':n>0?'me':(role==='member'?'me':'app');
+  location.replace(dest+'.html?t='+Date.now())}
  $('#auth').addEventListener('submit',async e=>{e.preventDefault();const email=$('#email').value.trim(),password=$('#pass').value,m=$('#msg');m.className='msg';
   m.textContent=mode==='in'?'Signing in…':'Creating your account…';
   if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email,password});if(error){m.className='msg bad';m.textContent='That email or password is not right. Please try again.';return}}
@@ -162,11 +164,10 @@ else{
   $('#resetMsg').className=error?'msg bad':'msg good';$('#resetMsg').textContent=error?'Could not save: '+error.message:'Password saved. Taking you in…';if(!error)setTimeout(after,900)});
  $('#out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}hardOut('signin.html?t='+Date.now())});
  $('#toCoach').addEventListener('click',()=>location.href='app.html?t='+Date.now());$('#toMember').addEventListener('click',()=>location.href='me.html?t='+Date.now());$('#toChoose').addEventListener('click',after);
- sb.auth.getSession().then(async({data})=>{if(!data.session||!$('#resetForm').hidden)return;
+ sb.auth.getSession().then(({data})=>{if(!data.session||!$('#resetForm').hidden)return;
+  $('#flow').hidden=true;$('#title').textContent='Welcome back';$('#lead').textContent='Opening your page…';
   if(invite){after();return}
-  const w=(await sb.rpc('whoami')).data?.[0]||{is_coach:false,swimmers:0};
-  $('#flow').hidden=true;$('#signedIn').hidden=false;$('#title').textContent='Welcome back';$('#lead').textContent='Where would you like to go?';
-  $('#toCoach').hidden=!w.is_coach;$('#toMember').hidden=!Number(w.swimmers);$('#toChoose').hidden=w.is_coach||Number(w.swimmers)>0});
+  go()});
 }
 }
 </script>
