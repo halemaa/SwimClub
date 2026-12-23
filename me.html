@@ -181,7 +181,8 @@ else{
   const me=u.data?.user;
   sw=a.data.filter(r=>r.member_id&&r.member_id===me?.id).map(r=>({...r.data,id:r.id,club_id:r.club_id}));
   pays=(b.data||[]).map(r=>r.data);clubs={};(c.data||[]).forEach(x=>clubs[x.id]={...x.data,slug:x.slug});
-  $('#email').textContent=me?.email||'';
+  const reg=(sw[0]?.contact||sw[0]?.name||'').trim().split(/\s+/)[0];
+  $('#email').textContent=reg||me?.email||'';
   const need=sw.map(s=>s.photo).filter(p=>p&&!photos[p]);
   if(need.length){const r=await sb.storage.from('photos').createSignedUrls(need,86400);(r.data||[]).forEach(x=>{if(x.signedUrl)photos[x.path]=x.signedUrl})}
   if(!sw.find(s=>s.id===cur))cur=sw[0]?.id||null;
